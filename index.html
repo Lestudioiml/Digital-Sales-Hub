@@ -400,6 +400,9 @@ html[data-theme=light]{--th-bg:#faf8ff}
 html[data-theme=light] .logo-dark{display:none}
 html[data-theme=light] .logo-light{display:block}
 /* v0.7 : logo R détouré (PNG) aussi en mode nuit, sans carré */
+/* v0.7.1 : menu profil au premier plan */
+.top{position:relative;z-index:45}
+.menu{z-index:60;max-height:calc(100vh - 100px);overflow:auto}
 .logo-dark{display:none!important}
 .logo-light{display:block!important}
 .brand img.logo-light{mix-blend-mode:normal!important;filter:drop-shadow(0 6px 16px rgba(52,224,161,.25))!important;object-fit:contain}
@@ -493,7 +496,7 @@ html[data-theme=light] .hero .cta{background:#e4f1e8;color:#1f6b45;border-color:
     <div class="side-bottom">
       <nav class="nav" id="nav2"></nav>
       <div class="themesw" id="themesw"><i class="knob"></i><button data-act="theme" data-v="dark" aria-label="Mode nuit" title="Mode nuit"><span data-ic="moon"></span></button><button data-act="theme" data-v="light" aria-label="Mode jour" title="Mode jour"><span data-ic="sun"></span></button></div>
-      <div class="status"><i></i>En ligne<br><span class="dim">v0.7 démo</span></div>
+      <div class="status"><i></i>En ligne<br><span class="dim">v0.7.1 démo</span></div>
     </div>
   </aside>
   <main class="main">
