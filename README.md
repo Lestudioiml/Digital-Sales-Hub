@@ -1,4 +1,4 @@
-# Relia — Digital Sales Hub (prototype V0.1)
+# Relia — Digital Sales Hub (prototype V0.2)
 
 Prototype front-end du **Digital Sales Hub** (cahier des charges DSH v1, novembre 2026).
 Application web interne qui centralise les demandes issues des catalogues digitaux.
@@ -8,6 +8,10 @@ Application web interne qui centralise les demandes issues des catalogues digita
 
 ## Contenu
 - `index.html` — application monopage (HTML/CSS/JS, sans build). Excel via SheetJS (CDN).
+
+## Nouveautés V0.2
+- Accueil sur une seule page sans défilement (ordinateurs ≥ 1100×600 px), graphiques redimensionnés à la taille de l'écran ; défilement conservé sur tablette et mobile.
+- Sélecteur **nuit / jour** en bas de la barre latérale : thème sombre vert émeraude ↔ thème clair blanc / lavande / violet, avec une transition en vague organique partant du bouton (View Transitions API ; bascule instantanée sur les navigateurs non compatibles ou si les animations sont réduites). Le choix est mémorisé.
 
 ## Écrans couverts
 | Espace | Ce que montre le prototype |
