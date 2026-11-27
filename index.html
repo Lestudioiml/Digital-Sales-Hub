@@ -487,7 +487,7 @@ html[data-theme=light] .hero .cta{background:#e4f1e8;color:#1f6b45;border-color:
     <div class="side-bottom">
       <nav class="nav" id="nav2"></nav>
       <div class="themesw" id="themesw"><i class="knob"></i><button data-act="theme" data-v="dark" aria-label="Mode nuit" title="Mode nuit"><span data-ic="moon"></span></button><button data-act="theme" data-v="light" aria-label="Mode jour" title="Mode jour"><span data-ic="sun"></span></button></div>
-      <div class="status"><i></i>En ligne<br><span class="dim">v0.5 démo</span></div>
+      <div class="status"><i></i>En ligne<br><span class="dim">v0.6 démo</span></div>
     </div>
   </aside>
   <main class="main">
@@ -580,11 +580,12 @@ const PRODUCTS={
 function seed(){
  const R=rng(20261127), pick=a=>a[Math.floor(R()*a.length)], now=Date.now();
  const users=[
-  {id:'u1',first:'Jean',last:'Dupont',email:'jean.dupont@relia.fr',role:'admin',state:'actif',lastLogin:now-3600e3},
-  {id:'u2',first:'Marie',last:'Leroy',email:'marie.leroy@relia.fr',role:'commercial',state:'actif',lastLogin:now-5*3600e3},
-  {id:'u3',first:'Thomas',last:'Dubois',email:'thomas.dubois@relia.fr',role:'commercial',state:'actif',lastLogin:now-DAY},
-  {id:'u4',first:'Camille',last:'Bernard',email:'camille.bernard@relia.fr',role:'commercial',state:'actif',lastLogin:now-2*DAY},
-  {id:'u5',first:'Sophie',last:'Martin',email:'sophie.martin@relia.fr',role:'adv',state:'actif',lastLogin:now-2*3600e3}
+  {id:'u1',first:'Jean',last:'Dupont',email:'jean.dupont@relia.fr',role:'admin',state:'actif',lastLogin:now-3600e3,scope:'Administration du Hub'},
+  {id:'u2',first:'Amine',last:'Benalia',email:'amine.benalia@relia.fr',role:'commercial',state:'actif',lastLogin:now-5*3600e3,scope:"Stockomani + centrale d'achat Leclerc — Bagagerie, sacs à main"},
+  {id:'u3',first:'Michael',last:'Soultan',email:'michael.soultan@relia.fr',role:'commercial',state:'actif',lastLogin:now-DAY,scope:'Auchan — toutes catégories'},
+  {id:'u4',first:'Romaissa',last:'Hassani',email:'romaissa.hassani@relia.fr',role:'commercial',state:'actif',lastLogin:now-2*DAY,scope:'PEM export DOM-TOM — Carrefour / Leclerc'},
+  {id:'u6',first:'Yvan',last:'Taïeb',email:'yvan.taieb@relia.fr',role:'commercial',state:'actif',lastLogin:now-3*3600e3,scope:'Centrale Leclerc + PEM export DOM-TOM — toutes catégories'},
+  {id:'u5',first:'Sophie',last:'Martin',email:'sophie.martin@relia.fr',role:'adv',state:'actif',lastLogin:now-2*3600e3,scope:'ADV — toutes les demandes'}
  ];
  const statuses=[
   {id:'s1',label:'Transmise au Hub',group:'new',color:'#34e0a1',active:true},
@@ -602,18 +603,46 @@ function seed(){
   {id:'pem',name:'PEM',family:'Petite maroquinerie & accessoires',state:'publie',hosting:'GitHub Pages',url:'https://lestudioiml.github.io/Catalogue/Catalogue-PEM-23-11-2026.html',access:'Tous les clients autorisés'},
   {id:'parfum',name:'Parfum',family:'Parfum',state:'desactive',hosting:'À renseigner',url:'',access:'À définir'}
  ];
- const names=['Boutique Martin','Maison Dupont','Concept Store Lumière','Le Petit Monde','Style & Co','Bazar du Port','Galeries Azur','La Malle Bleue','Jouets & Merveilles','Comptoir des Voyageurs','Maroquinerie Saint-Honoré','Parfumerie Iris',"L'Atelier Nomade",'Ma Petite Échoppe','Grand Bazar Lyonnais','Voyage & Style',"Les Enfants d'Abord",'Cuir & Caractère','Boutique Océane','Le Dressing de Lou','Univers Cadeaux','Maison Carré','Pop Store Nantes','Le Comptoir Parisien'];
- const contacts=['Claire Martin','Paul Dupont','Inès Morel','Hugo Petit','Léa Fournier','Karim Haddad','Julie Roux','Antoine Blanc','Nadia Benali','Louis Garnier','Emma Faure','Chloé Mercier','Yanis Lambert','Sarah Girard','Marc Bonnet','Alice Chevalier','Lucas Robin','Manon Perrin','Théo Masson','Lou Gauthier','Rémi Barbier','Zoé Lefèvre','Nathan Colin','Jade Arnaud'];
- const reps=['u2','u3','u4'];
- const clients=names.map((n,i)=>({id:'c'+(i+1),company:n,code:'C'+(1040+i),contact:contacts[i],email:contacts[i].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(' ','.')+'@exemple.fr',phone:'06 '+[1,2,3,4].map(()=>pad(Math.floor(R()*90+10))).join(' '),repId:[5,11,17,22].includes(i)?null:reps[i%3],segment:pick(['Retail','Retail','E-commerce','Grossiste']),createdAt:now-(120+R()*300)*DAY,repHistory:[]}));
+ const ALL=['bagagerie','maroquinerie','jouet','pem','parfum'], BM=['bagagerie','maroquinerie'], PEM=['pem'], GMS=['bagagerie','maroquinerie','jouet','pem'];
+ const CL=[
+  ["Stockomani — Centrale d'achat","Centrale discount",'u2',BM,'Paris (75)'],
+  ['Stockomani Aulnay-sous-Bois','Magasin discount','u2',BM,'Aulnay-sous-Bois (93)'],
+  ['Stockomani Villeneuve-la-Garenne','Magasin discount','u2',BM,'Villeneuve-la-Garenne (92)'],
+  ['Stockomani Vénissieux','Magasin discount','u2',BM,'Vénissieux (69)'],
+  ["Centrale E.Leclerc (Galec) — Bagagerie & sacs à main","Centrale d'achat",'u2',BM,'Ivry-sur-Seine (94)'],
+  ['Auchan Retail France — Centrale',"Centrale d'achat",'u3',ALL,'Croix (59)'],
+  ['Auchan Hypermarché Vélizy','Hypermarché','u3',ALL,'Vélizy-Villacoublay (78)'],
+  ['Auchan Hypermarché Englos','Hypermarché','u3',ALL,'Englos (59)'],
+  ['Auchan Hypermarché Marseille Saint-Loup','Hypermarché','u3',ALL,'Marseille (13)'],
+  ['Auchan Supermarché Paris 15e','Supermarché','u3',ALL,'Paris (75)'],
+  ['Carrefour Martinique — export DOM-TOM','Export DOM-TOM','u4',PEM,'Le Lamentin (972)'],
+  ['Carrefour La Réunion — export DOM-TOM','Export DOM-TOM','u4',PEM,'Sainte-Clotilde (974)'],
+  ['E.Leclerc Guadeloupe — export DOM-TOM','Export DOM-TOM','u4',PEM,'Baie-Mahault (971)'],
+  ['Carrefour Hypermarché Montesson','Hypermarché','u4',GMS,'Montesson (78)'],
+  ['E.Leclerc Rennes Cesson','Hypermarché','u4',GMS,'Cesson-Sévigné (35)'],
+  ["Centrale E.Leclerc (Galec) — Toutes catégories","Centrale d'achat",'u6',ALL,'Ivry-sur-Seine (94)'],
+  ['SCA Normande (E.Leclerc)',"Centrale régionale",'u6',ALL,'Carpiquet (14)'],
+  ['E.Leclerc Guyane — export DOM-TOM','Export DOM-TOM','u6',PEM,'Cayenne (973)'],
+  ['Importateur Mayotte — export DOM-TOM','Export DOM-TOM','u6',PEM,'Mamoudzou (976)'],
+  ['E.Leclerc Blagnac','Hypermarché','u6',ALL,'Blagnac (31)'],
+  ['Stockomani Bordeaux (nouveau magasin)','Magasin discount',null,BM,'Mérignac (33)'],
+  ['Carrefour Market Lyon 7e','Supermarché',null,GMS,'Lyon (69)'],
+  ['Bazar Saint-Pierre — export DOM-TOM','Export DOM-TOM',null,PEM,'Saint-Pierre (974)'],
+  ['Intermarché Toulouse Purpan','Supermarché',null,GMS,'Toulouse (31)']
+ ];
+ const contacts=['Claire Martin','Paul Durand','Inès Morel','Hugo Petit','Léa Fournier','Karim Haddad','Julie Roux','Antoine Blanc','Nadia Benali','Louis Garnier','Emma Faure','Chloé Mercier','Yanis Lambert','Sarah Girard','Marc Bonnet','Alice Chevalier','Lucas Robin','Manon Perrin','Théo Masson','Lou Gauthier','Rémi Barbier','Zoé Lefèvre','Nathan Colin','Jade Arnaud'];
+ const roles=['Acheteur','Acheteuse','Chef de rayon','Responsable achats','Directeur de magasin'];
+ const clients=CL.map(([company,segment,repId,cats,city],i)=>({id:'c'+(i+1),company,code:'C'+(1040+i),contact:contacts[i],role:pick(roles),email:contacts[i].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(' ','.')+'@exemple.fr',phone:'0'+(1+Math.floor(R()*5))+' '+[1,2,3,4].map(()=>pad(Math.floor(R()*90+10))).join(' '),repId,cats,city,segment,createdAt:now-(120+R()*300)*DAY,repHistory:[]}));
  clients.forEach(c=>{if(c.repId)c.repHistory.push({at:c.createdAt,from:null,to:c.repId,by:'u1'})});
- const catW=[['bagagerie',35],['maroquinerie',28],['jouet',20],['pem',10],['parfum',7]];
- const pickCat=()=>{let x=R()*100;for(const[c,w]of catW){if((x-=w)<0)return c}return 'bagagerie'};
+ const catW={bagagerie:35,maroquinerie:28,jouet:20,pem:10,parfum:7};
+ const pickCat=cats=>{const t=cats.reduce((a,c)=>a+catW[c],0);let x=R()*t;for(const c of cats){if((x-=catW[c])<0)return c}return cats[0]};
+ const cw=clients.map(c=>c.segment.startsWith('Centrale')?3:c.segment==='Export DOM-TOM'?1.4:1.6);
+ const pickClient=()=>{const t=cw.reduce((a,b)=>a+b,0);let x=R()*t;for(let i=0;i<clients.length;i++){if((x-=cw[i])<0)return clients[i]}return clients[0]};
  const reqs=[];
  for(let k=0;k<132;k++){
   const age=Math.pow(R(),1.35)*90*DAY;
   const created=now-age-R()*3600e3;
-  const client=pick(clients), cat=pickCat(), origin=R()<.7?'hub':'email';
+  const client=pickClient(), cat=pickCat(client.cats), origin=R()<.7?'hub':'email';
   const prods=PRODUCTS[cat], n=2+Math.floor(R()*4), used=new Set(), lines=[];
   for(let j=0;j<n;j++){const p=pick(prods);if(used.has(p[0]))continue;used.add(p[0]);lines.push({ref:p[0],name:p[1],qty:(1+Math.floor(R()*8))*6,price:p[2]})}
   const path=origin==='hub'?['s1','s4','s5','s6','s7']:['s2','s3','s4','s5','s6','s7'];
@@ -631,24 +660,24 @@ function seed(){
   for(let s=1;s<=idx;s++){const st=path[s];const by=['s6','s7'].includes(st)?'u5':client.repId;history.push({at:created+s*step,by,type:'status',text:'Statut → '+statuses.find(x=>x.id===st).label})}
   const comments=[];
   if(idx>=2&&R()<.4)comments.push({at:created+step*1.5,by:client.repId,text:pick(['Client relancé par téléphone, délai validé.','Vérifier la dispo des coloris avant transmission ADV.','Remise volume accordée selon conditions habituelles.','Livraison groupée avec la commande précédente.'])});
-  reqs.push({id:'',createdAt:created,clientId:client.id,contact:{company:client.company,name:client.contact,code:R()<.6?client.code:'',phone:client.phone,email:client.email},catalogueId:cat,origin,lines,delivery:created+(7+Math.floor(R()*30))*DAY,clientComment:R()<.35?pick(['Merci de livrer avant le 15.','Merci de livrer le matin.','Possible de panacher les coloris ?','Commande pour la réouverture du magasin.']):'',repId:client.repId,statusId:path[idx],history,comments,closeReason:path[idx]==='s7'?pick(['Commande finalisée','Commande finalisée','Demande abandonnée']):''});
+  reqs.push({id:'',createdAt:created,clientId:client.id,contact:{company:client.company,name:client.contact,code:R()<.6?client.code:'',phone:client.phone,email:client.email},catalogueId:cat,origin,lines,delivery:created+(7+Math.floor(R()*30))*DAY,clientComment:R()<.35?pick(client.segment==='Export DOM-TOM'?['Expédition par conteneur, merci de grouper avec la commande précédente.','Merci de confirmer la date de départ du port du Havre.','Étiquetage prix en euros DOM.']:client.segment.startsWith('Centrale')?['Référencement pour l\'ensemble du réseau, merci de confirmer les conditions.','Implantation prévue en opération saisonnière.','Merci de transmettre les fiches logistiques.']:['Merci de livrer avant le 15.','Livraison sur quai le matin uniquement.','Possible de panacher les coloris ?','Commande pour la réimplantation du rayon.']):'',repId:client.repId,statusId:path[idx],history,comments,closeReason:path[idx]==='s7'?pick(['Commande finalisée','Commande finalisée','Demande abandonnée']):''});
  }
  reqs.sort((a,b)=>a.createdAt-b.createdAt).forEach((r,i)=>r.id='DEM-'+String(i+1).padStart(4,'0'));
  const notifs=[];
  reqs.filter(r=>now-r.createdAt<4*DAY).forEach(r=>{
-  notifs.push({id:uid('n'),at:r.createdAt,type:'new',reqId:r.id,to:r.repId||'all',text:`Nouvelle demande ${r.id}`,sub:`${r.contact.company} • ${catName(r.catalogueId,catalogues)}`,readBy:R()<.5?['u1','u2','u3','u4','u5']:[]});
+  notifs.push({id:uid('n'),at:r.createdAt,type:'new',reqId:r.id,to:r.repId||'all',text:`Nouvelle demande ${r.id}`,sub:`${r.contact.company} • ${catName(r.catalogueId,catalogues)}`,readBy:R()<.5?['u1','u2','u3','u4','u5','u6']:[]});
   if(!r.repId) notifs.push({id:uid('n'),at:r.createdAt+2000,type:'unassigned',reqId:r.id,to:'all',text:`Demande à attribuer ${r.id}`,sub:`${r.contact.company} • client sans commercial`,readBy:[]});
  });
  reqs.filter(r=>r.statusId==='s5').forEach(r=>{const h=r.history.find(x=>x.text.includes("ADV"));if(h&&now-h.at<6*DAY)notifs.push({id:uid('n'),at:h.at,type:'adv',reqId:r.id,to:'adv:'+r.repId,text:`${r.id} transmise à l'ADV`,sub:r.contact.company,readBy:[]})});
- return {v:1,seq:reqs.length,me:'u1',users,clients,catalogues,statuses,requests:reqs,notifs,
+ return {v:2,seq:reqs.length,me:'u1',users,clients,catalogues,statuses,requests:reqs,notifs,
   settings:{hubName:'Relia',company:'Digital Sales Hub',msgHub:'Votre demande a bien été transmise. Référence : {ref}. Votre interlocuteur commercial reviendra vers vous.',msgEmail:'Votre e-mail est prêt. Pensez à l\'envoyer depuis votre messagerie : votre commande ne sera traitée qu\'à réception.'},
-  audit:[{at:now-3600e3,by:'u1',text:'Connexion'},{at:now-2*DAY,by:'u1',text:'Paramètres : message de confirmation modifié'},{at:now-4*DAY,by:'u1',text:'Utilisateur créé : Camille Bernard'}]};
+  audit:[{at:now-3600e3,by:'u1',text:'Connexion'},{at:now-2*DAY,by:'u1',text:'Paramètres : message de confirmation modifié'},{at:now-4*DAY,by:'u1',text:'Utilisateur créé : Yvan Taïeb'}]};
 }
 function userName(id,list){const u=(list||DB.users).find(u=>u.id===id);return u?u.first+' '+u.last:'—'}
 function catName(id,list){const c=(list||DB.catalogues).find(c=>c.id===id);return c?c.name:id}
 let DB;
 try{DB=JSON.parse(localStorage.getItem(LS))}catch(e){}
-if(!DB||DB.v!==1)DB=seed();
+if(!DB||DB.v!==2)DB=seed();
 function save(){try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){}}
 save();
 
@@ -894,8 +923,8 @@ function vClients(){
  <div class="panel">
   <div class="toolbar" style="margin-bottom:12px"><input class="field" style="flex:1;min-width:200px" placeholder="Société, code, contact, e-mail…" data-cf="cq" value="${esc(ST.cq||'')}">
   <select class="field" data-cf="crep"><option value="">Tous commerciaux</option><option value="none" ${rep==='none'?'selected':''}>Sans commercial</option>${DB.users.filter(u=>u.role==='commercial').map(u=>`<option value="${u.id}" ${rep===u.id?'selected':''}>${esc(u.first+' '+u.last)}</option>`).join('')}</select></div>
-  <div class="tblwrap"><table class="tbl"><thead><tr><th>Nom du client</th><th>Code</th><th>Contact</th><th>Segment</th><th>Commercial attitré</th><th>Demandes</th><th>Dernière demande</th></tr></thead><tbody>
-  ${rows.map(({c,s})=>`<tr class="click ${c.repId?'':'flag'}" data-act="openclient" data-id="${c.id}"><td><span class="row"><span class="av sm">${initials(c.company)}</span>${esc(c.company)}</span></td><td class="muted">${esc(c.code||'—')}</td><td>${esc(c.contact)}</td><td class="muted">${esc(c.segment||'')}</td><td>${c.repId?esc(userName(c.repId)):'<span class="st" style="color:var(--warn);background:#f5b14c1f"><i></i>À attribuer</span>'}</td><td>${s.n}</td><td class="muted">${s.last?fD(s.last):'—'}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Aucun client</td></tr>'}
+  <div class="tblwrap"><table class="tbl"><thead><tr><th>Nom du client</th><th>Code</th><th>Contact</th><th>Segment</th><th>Catalogues</th><th>Commercial attitré</th><th>Demandes</th><th>Dernière demande</th></tr></thead><tbody>
+  ${rows.map(({c,s})=>`<tr class="click ${c.repId?'':'flag'}" data-act="openclient" data-id="${c.id}"><td><span class="row"><span class="av sm">${initials(c.company)}</span>${esc(c.company)}</span></td><td class="muted">${esc(c.code||'—')}</td><td>${esc(c.contact)}</td><td class="muted">${esc(c.segment||'')}${c.city?`<br><span class="dim" style="font-size:11.5px">${esc(c.city)}</span>`:''}</td><td class="muted" style="font-size:12px">${c.cats&&c.cats.length<5?c.cats.map(x=>esc(catName(x))).join(', '):'Toutes'}</td><td>${c.repId?esc(userName(c.repId)):'<span class="st" style="color:var(--warn);background:#f5b14c1f"><i></i>À attribuer</span>'}</td><td>${s.n}</td><td class="muted">${s.last?fD(s.last):'—'}</td></tr>`).join('')||'<tr><td colspan="8" class="empty">Aucun client</td></tr>'}
   </tbody></table></div>
  </div>`;
 }
@@ -953,8 +982,8 @@ function vNotifs(){
 }
 function vUsers(){
  return `<div class="head"><div class="grow"><h1 class="title"><b>Utilisateurs</b></h1><p class="sub">Comptes, rôles et accès. Seul l'administrateur crée les comptes.</p></div><button class="btn primary" data-act="newuser">${icon('plus',16)} Ajouter un utilisateur</button></div>
- <div class="panel users-p" style="margin-top:20px"><div class="tblwrap"><table class="tbl"><thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Clients attribués</th><th>Statut</th><th>Dernière connexion</th><th></th></tr></thead><tbody>
- ${DB.users.map(u=>`<tr><td><span class="row"><span class="av sm">${initials(u.first+' '+u.last)}</span>${esc(u.first+' '+u.last)}</span></td><td class="muted">${esc(u.email)}</td><td>${ROLE[u.role]}</td><td>${u.role==='commercial'?DB.clients.filter(c=>c.repId===u.id).length:'—'}</td>
+ <div class="panel users-p" style="margin-top:20px"><div class="tblwrap"><table class="tbl"><thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Périmètre</th><th>Clients attribués</th><th>Statut</th><th>Dernière connexion</th><th></th></tr></thead><tbody>
+ ${DB.users.map(u=>`<tr><td><span class="row"><span class="av sm">${initials(u.first+' '+u.last)}</span>${esc(u.first+' '+u.last)}</span></td><td class="muted">${esc(u.email)}</td><td>${ROLE[u.role]}</td><td class="muted" style="font-size:12px;max-width:260px;white-space:normal">${esc(u.scope||'—')}</td><td>${u.role==='commercial'?DB.clients.filter(c=>c.repId===u.id).length:'—'}</td>
  <td>${u.state==='actif'?'<span class="st" style="color:var(--accent-2);background:rgba(52,224,161,.15)"><i></i>Actif</span>':u.state==='invite'?'<span class="st" style="color:var(--warn);background:#f5b14c1f"><i></i>Activation en attente</span>':'<span class="st" style="color:#9fb5ad;background:rgba(255,255,255,.08)"><i></i>Désactivé</span>'}</td>
  <td class="muted">${u.lastLogin?ago(u.lastLogin):'—'}</td>
  <td style="text-align:right;white-space:nowrap">${u.id!==DB.me?`<button class="btn sm" data-act="resetpw" data-id="${u.id}">Réinit. mot de passe</button> <button class="btn sm ${u.state==='desactive'?'':'danger'}" data-act="toggleuser" data-id="${u.id}">${u.state==='desactive'?'Réactiver':'Désactiver'}</button>`:'<span class="dim">vous</span>'}</td></tr>`).join('')}
@@ -1058,7 +1087,7 @@ function simulate(mode){
  let c;
  if(known)c=DB.clients[Math.floor(R()*DB.clients.length)];
  else{const nm=['Boutique Horizon','Le Coin Malin','Atelier Sienna','Bulle de Savon','Le Grenier Doré'][Math.floor(R()*5)]+' '+Math.floor(R()*90+10);c={id:uid('c'),company:nm,code:'',contact:'Nouveau contact',email:'contact@exemple.fr',phone:'06 00 00 00 00',repId:null,segment:'Retail',createdAt:Date.now(),repHistory:[]};DB.clients.push(c)}
- const cats=DB.catalogues.filter(x=>x.state==='publie');const cat=cats[Math.floor(R()*cats.length)].id;
+ let cats=DB.catalogues.filter(x=>x.state==='publie'&&(!c.cats||c.cats.includes(x.id)));if(!cats.length)cats=DB.catalogues.filter(x=>x.state==='publie');const cat=cats[Math.floor(R()*cats.length)].id;
  const prods=PRODUCTS[cat]||PRODUCTS.bagagerie;const lines=prods.slice(0,2+Math.floor(R()*3)).map(p=>({ref:p[0],name:p[1],qty:(1+Math.floor(R()*6))*6,price:p[2]}));
  DB.seq++;const id='DEM-'+String(DB.seq).padStart(4,'0');const now=Date.now();
  const r={id,createdAt:now,clientId:c.id,contact:{company:c.company,name:c.contact,code:c.code,phone:c.phone,email:c.email},catalogueId:cat,origin:mode,lines,delivery:now+14*DAY,clientComment:'',repId:c.repId,statusId:mode==='hub'?'s1':'s2',comments:[],closeReason:'',
@@ -1124,7 +1153,7 @@ document.addEventListener('click',e=>{
   case 'newclient':modal(`<h3>Nouveau client</h3><div class="form"><label class="full">Société / magasin *<input class="field" id="nc-company"></label><label>Code client<input class="field" id="nc-code"></label><label>Contact<input class="field" id="nc-contact"></label><label>E-mail<input class="field" id="nc-email"></label><label>Téléphone<input class="field" id="nc-phone"></label><label class="full">Commercial attitré<select class="field" id="nc-rep"><option value="">— À attribuer —</option>${DB.users.filter(u=>u.role==='commercial').map(u=>`<option value="${u.id}">${esc(u.first+' '+u.last)}</option>`).join('')}</select></label></div><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" data-act="close">Annuler</button><button class="btn primary" data-act="createclient">Créer</button></div>`);break;
   case 'createclient':{const g=k=>$('#nc-'+k).value.trim();if(!g('company'))return toast('Société obligatoire');const dup=DB.clients.find(c=>c.company.toLowerCase()===g('company').toLowerCase()||(g('code')&&c.code===g('code')));if(dup&&!confirm(`Doublon possible : ${dup.company}. Créer quand même ?`))return;const rep=g('rep')||null;DB.clients.push({id:uid('c'),company:g('company'),code:g('code'),contact:g('contact'),email:g('email'),phone:g('phone'),repId:rep,segment:'Retail',createdAt:Date.now(),repHistory:rep?[{at:Date.now(),from:null,to:rep,by:DB.me}]:[]});audit('Client créé : '+g('company'));save();closeAll();render();toast('Client créé');break}
   case 'import':{const i=document.createElement('input');i.type='file';i.accept='.xlsx,.xls,.csv';i.onchange=()=>i.files[0]&&importClients(i.files[0]);i.click();break}
-  case 'template':xlsx([{'Société':'Boutique Exemple','Code client':'C9999','Contact':'Prénom Nom','E-mail':'contact@exemple.fr','Téléphone':'06 00 00 00 00','Commercial':'marie.leroy@relia.fr','Segment':'Retail'}],'modele-import-clients.xlsx','Clients');break;
+  case 'template':xlsx([{'Société':'Boutique Exemple','Code client':'C9999','Contact':'Prénom Nom','E-mail':'contact@exemple.fr','Téléphone':'06 00 00 00 00','Commercial':'amine.benalia@relia.fr','Segment':'Retail'}],'modele-import-clients.xlsx','Clients');break;
   case 'export-clients':exportClients();break;
   case 'export-reqs':exportReqs(ST.view==='demandes'?filtered():visible());break;
   case 'export-reqs-all':exportReqs(DB.requests);break;
