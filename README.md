@@ -1,4 +1,4 @@
-# Relia — Digital Sales Hub (prototype V0.6)
+# Relia — Digital Sales Hub (prototype V0.7)
 
 Prototype front-end du **Digital Sales Hub** (cahier des charges DSH v1, novembre 2026).
 Application web interne qui centralise les demandes issues des catalogues digitaux.
@@ -8,6 +8,10 @@ Application web interne qui centralise les demandes issues des catalogues digita
 
 ## Contenu
 - `index.html` — application monopage (HTML/CSS/JS, sans build). Excel via SheetJS (CDN).
+
+## Nouveautés V0.7
+- Administrateur : Mikael Perrier ; ADV : Karen Tordjman.
+- Logo R détouré (PNG transparent) dans les deux thèmes, y compris l'icône d'onglet.
 
 ## Nouveautés V0.6
 - Données de démonstration réalistes : commerciaux Amine Benalia (Stockomani + centrale Leclerc, bagagerie / sacs à main), Michael Soultan (Auchan, toutes catégories), Romaissa Hassani (PEM export DOM-TOM, Carrefour / Leclerc), Yvan Taïeb (centrale Leclerc + PEM export DOM-TOM, toutes catégories).
