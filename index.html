@@ -566,6 +566,38 @@ html[data-theme=light] .stag.low{color:#d63d64}
 .sdot.out{background:var(--danger);box-shadow:0 0 0 3px color-mix(in srgb,var(--danger) 22%,transparent)}
 .pname{font-size:15.5px}
 @media (min-width:1101px) and (min-height:601px){body:not(.is-home) #view>.inv-main{flex:1 1 auto;min-height:0;overflow:auto}}
+
+/* ===== v0.11 : accueils par profil ===== */
+.c-greet{grid-column:1/4!important}
+.c-kpis{grid-column:4/13!important;grid-template-columns:repeat(4,1fr)!important}
+.c-kpis .kpi .trend{font-size:11.5px}
+.c-aud{grid-column:1/8}.c-fun{grid-column:8/13}
+.c-rel{grid-column:1/6}.c-top{grid-column:6/10}.c-dem{grid-column:10/13}
+.a-pipe{grid-column:1/9}.a-cat{grid-column:9/13}
+.a-last{grid-column:1/6}.a-stk{grid-column:6/10}.a-watch{grid-column:10/13}
+.scrolly{overflow:auto}
+.lg-b{width:10px;height:10px;border-radius:3px;background:var(--bar-a);display:inline-block}
+.lg-l{width:14px;height:2px;border-radius:2px;background:var(--curve);display:inline-block}
+.funnel{display:flex;flex-direction:column;justify-content:space-around;gap:6px}
+.fstep{font-size:13px}.fstep .bar{height:10px;margin-top:6px}.fstep b{font-weight:600}.fstep small{color:var(--muted);font-weight:400;margin-left:4px}
+.rrow{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.rrow:hover{background:rgba(255,255,255,.03)}
+html[data-theme=light] .rrow:hover{background:#f6f8f6}
+.rn{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk{width:20px;text-align:center;color:var(--muted);font-size:12px;font-weight:600}
+.cdot{width:12px;height:12px;border-radius:50%;flex:none}
+.kanban{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kcol{display:flex;flex-direction:column;min-height:0;background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:14px;padding:8px}
+html[data-theme=light] .kcol{background:#f7f8f6}
+.kh{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);padding:2px 4px 8px;text-transform:uppercase;letter-spacing:.05em}
+.kh b{color:var(--text);font-size:14px}
+.kl{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.kcard{border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:8px 10px;cursor:pointer;font-size:12.5px}
+html[data-theme=light] .kcard{background:#fff}
+.kcard:hover{border-color:var(--line-2)}
+.kc{font-weight:600;margin:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-dem .list,.a-watch .list{flex:1;min-height:0;overflow:auto}
+@media (max-width:1100px),(max-height:600px){.home>*{grid-column:1/-1!important}.c-kpis{grid-template-columns:repeat(2,1fr)!important}.home>.panel{min-height:300px}.kanban{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -591,7 +623,7 @@ html[data-theme=light] .stag.low{color:#d63d64}
     <div class="side-bottom">
       <nav class="nav" id="nav2"></nav>
       <div class="themesw" id="themesw"><i class="knob"></i><button data-act="theme" data-v="dark" aria-label="Mode nuit" title="Mode nuit"><span data-ic="moon"></span></button><button data-act="theme" data-v="light" aria-label="Mode jour" title="Mode jour"><span data-ic="sun"></span></button></div>
-      <div class="status"><i></i>En ligne<br><span class="dim">v0.10 démo</span></div>
+      <div class="status"><i></i>En ligne<br><span class="dim">v0.11 démo</span></div>
     </div>
   </aside>
   <main class="main">
@@ -833,7 +865,7 @@ function render(){
  if(NAV.find(n=>n[0]===ST.view&&n[3])&&!isAdmin())ST.view='dashboard';
  if(!NAV.find(n=>n[0]===ST.view))ST.view='dashboard';
  $('#brandName').textContent=DB.settings.hubName;
- const navA=([id,ic,l])=>`<a href="#/${id}" class="${ST.view===id?'on':''}" data-go="${id}">${icon(ic,20)}<span class="tip">${l}</span>${id==='notifications'&&unreadCount()?'<span class="dot"></span>':''}</a>`;
+ const navA=([id,ic,l])=>{if(id==='rapports'&&me().role==='commercial')l='Statistiques';return `<a href="#/${id}" class="${ST.view===id?'on':''}" data-go="${id}">${icon(ic,20)}<span class="tip">${l}</span>${id==='notifications'&&unreadCount()?'<span class="dot"></span>':''}</a>`};
  const BOTTOM=['notifications','parametres'], mobile=matchMedia('(max-width:900px)').matches;
  const allowed=NAV.filter(n=>!n[3]||isAdmin());
  $('#nav').innerHTML=allowed.filter(n=>mobile||!BOTTOM.includes(n[0])).map(navA).join('');
@@ -842,12 +874,12 @@ function render(){
  syncThemeUI();
  const uc=unreadCount();const b=$('#nbadge');b.hidden=!uc;b.textContent=uc;
  $('#userchip').innerHTML=`<span class="av">${initials(u.first+' '+u.last)}</span><span class="hide-m"><b style="font-weight:500">${esc(u.first+' '+u.last)}</b><small>${ROLE[u.role]}</small></span>${icon('chev',16)}`;
- const V={dashboard:vDash,demandes:vReqs,catalogues:vCats,stock:vStock,clients:vClients,rapports:vReports,notifications:vNotifs,utilisateurs:vUsers,parametres:vSettings}[ST.view];
+ const V={dashboard:vDash,demandes:vReqs,catalogues:vCats,stock:vStock,clients:vClients,rapports:(me().role==='commercial'?vStats:vReports),notifications:vNotifs,utilisateurs:vUsers,parametres:vSettings}[ST.view];
  $('#view').innerHTML=V();
  hydrateIcons();
  if(ST.view==='dashboard')drawDash();
- if(ST.view==='rapports'){const rc=$('#repChart');if(rc){const S=series(visible(),90);rc.innerHTML=barLine(S.data,S.labels,rc.clientHeight,rc.clientWidth)}}
- document.title=`${DB.settings.hubName} – ${NAV.find(n=>n[0]===ST.view)[2]}`;
+ if(ST.view==='rapports'){const sc=$('#statChart');if(sc){const A=audience(myClients(),90,false),S=bucket(A.days,13);sc.innerHTML=dualChart(S.v,S.c,S.labels,sc.clientHeight,sc.clientWidth)}const rc=$('#repChart');if(rc){const S=series(visible(),90);rc.innerHTML=barLine(S.data,S.labels,rc.clientHeight,rc.clientWidth)}}
+ document.title=`${DB.settings.hubName} – ${ST.view==='rapports'&&me().role==='commercial'?'Statistiques':NAV.find(n=>n[0]===ST.view)[2]}`;
 }
 
 /* ============ charts ============ */
@@ -895,7 +927,7 @@ function dashData(){
  return {u,L,now,thisM,mTrend:prevSame?Math.round((thisM-prevSame)/prevSame*100):0,wk,byCat,
   latest:L.slice().sort((a,b)=>b.createdAt-a.createdAt)};
 }
-function vDash(){
+function vDashAdv(){
  const D=dashData(),{u,L,now,byCat}=D;
  const cnt=g=>L.filter(r=>status(r.statusId).group===g).length;
  const trend=g=>{const a=L.filter(r=>status(r.statusId).group===g&&now-r.createdAt<7*DAY).length,b=L.filter(r=>status(r.statusId).group===g&&now-r.createdAt>=7*DAY&&now-r.createdAt<14*DAY).length;if(!b)return a?{t:'+'+a,up:true}:null;const p=Math.round((a-b)/b*100);return{t:(p>=0?'+':'')+p+'%',up:p>=0}};
@@ -945,7 +977,7 @@ function vDash(){
   </div>
  </div>`;
 }
-function drawDash(){
+function drawDashAdv(){
  const D=dashData(),S=series(D.L,ST.period);
  const cb=$('#chartBox');if(!cb)return;
  cb.innerHTML=barLine(S.data,S.labels,cb.clientHeight,cb.clientWidth);
@@ -956,6 +988,144 @@ function drawDash(){
  const th=lb.querySelector('thead').offsetHeight,rh=lb.querySelector('tbody tr').offsetHeight||38;
  const n=Math.max(1,Math.floor((lb.clientHeight-th)/rh));
  lb.innerHTML=reqTable(D.latest.slice(0,n),true,true);
+}
+
+/* ============ Accueils par profil (v0.11) ============ */
+function vDash(){const r=me().role;return r==='commercial'?vDashCom():r==='admin'?vDashAdmin():vDashAdv()}
+function drawDash(){const r=me().role;if(r==='commercial')return drawDashCom();if(r==='admin')return drawDashAdmin();return drawDashAdv()}
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const greetW=()=>new Date().getHours()<18?'Bonjour':'Bonsoir';
+const reqAmt=r=>r.lines.reduce((a,l)=>a+l.qty*l.price,0);
+const ageTxt=t=>{const d=Math.floor((Date.now()-t)/DAY);return d<1?"aujourd'hui":d===1?'1 j':d+' j'};
+const catDate=c=>{const m=(c.url||'').match(/(\d{2})-(\d{2})-(\d{4})\.html/);return m?`${m[1]}/${m[2]}/${m[3]}`:'—'};
+function watchItems(L,u){
+ const now=Date.now(),W=(k,v,ic,col,n,l)=>`<div class="watch" data-act="filter" data-k="${k}" data-v="${v}"><div class="ic" style="background:color-mix(in srgb,${col} 16%,transparent);color:${col}">${icon(ic,20)}</div><div style="flex:1"><div class="n">${n}</div><div class="l">${l}</div></div>${icon('right',18)}</div>`;
+ const out=[W('unassigned',1,'alert','var(--danger)',L.filter(r=>!r.repId&&open(r)).length,'Non attribuées')];
+ if(u.role==='commercial')out.push(W('mine',1,'user','var(--accent)',L.filter(r=>r.repId===u.id&&['new','progress'].includes(status(r.statusId).group)).length,'Mes demandes à traiter'));
+ else out.push(W('group','adv','clock','var(--violet)',L.filter(r=>status(r.statusId).group==='adv'&&now-lastStatusAt(r)>2*DAY).length,'En attente ADV &gt; 48 h'));
+ out.push(W('status','s2','mail','var(--warn)',L.filter(r=>r.statusId==='s2').length,'E-mails non confirmés'));
+ return out.join('');
+}
+
+/* ---------- Audience des catalogues (simulée) ---------- */
+function audience(clients,days,withProducts){
+ const T=new Date().setHours(0,0,0,0),start=T-(days-1)*DAY;
+ const rq={};DB.requests.forEach(r=>{if(r.createdAt<start)return;const d=Math.floor((new Date(r.createdAt).setHours(0,0,0,0)-start)/DAY);const k=r.clientId+'|'+r.catalogueId+'|'+d;rq[k]=(rq[k]||0)+1});
+ const A={v:0,c:0,x:0,k:0,r:0,days:Array.from({length:days},()=>({v:0,c:0})),cl:{},cat:{},prod:{}};
+ const prods=withProducts&&window.INV?INV.products:null,byCat={};if(prods)prods.forEach(p=>(byCat[p.cat]=byCat[p.cat]||[]).push(p));
+ clients.forEach(cl=>{
+  const eng=.42+(h32(cl.id+'e')%36)/100,seg=cl.segment||'',freq=seg.startsWith('Centrale')?.30:seg==='Export DOM-TOM'?.12:.19;
+  const C=A.cl[cl.id]={v:0,c:0,k:0,r:0,last:0};
+  (cl.cats||[]).forEach(cat=>{const Q=A.cat[cat]=A.cat[cat]||{v:0,c:0,k:0,r:0};
+   for(let d=0;d<days;d++){const day=start+d*DAY,h=h32(cl.id+cat+day),n=rq[cl.id+'|'+cat+'|'+d]||0;
+    let v=((h%1000)/1000<freq/Math.max(1,cl.cats.length*.55))?1+(h>>>10)%3:0;if(n>v)v=n;if(!v)continue;
+    let c=0;for(let i=0;i<v;i++)if(((h>>>(i*5+3))%100)/100<eng)c++;c=Math.max(c,n);
+    const k=Math.max(n,Math.round(c*.38*(((h>>>20)%10)/10+.5)));
+    A.v+=v;A.c+=c;A.x+=v-c;A.k+=k;A.r+=n;A.days[d].v+=v;A.days[d].c+=c;
+    C.v+=v;C.c+=c;C.k+=k;C.r+=n;C.last=Math.max(C.last,day+((h>>>4)%36000)*1000);Q.v+=v;Q.c+=c;Q.k+=k;Q.r+=n;
+    if(prods&&byCat[cat]){const L=byCat[cat];for(let i=0;i<c*2;i++){const u=(h32(cl.id+cat+day+'p'+i)%10000)/10000;const p=L[Math.floor(L.length*u*u)];A.prod[p.id]=(A.prod[p.id]||0)+1}}}
+  });
+ });
+ return A;
+}
+function bucket(days,n){ // regroupe une série journalière en n points + libellés
+ const J=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'],T=new Date().setHours(0,0,0,0),L=days.length;
+ if(L<=31)return{v:days.map(d=>d.v),c:days.map(d=>d.c),labels:days.map((_,i)=>{const dt=new Date(T-(L-1-i)*DAY);return{l:L===7?J[dt.getDay()]:(i%5===0||i===L-1?pad(dt.getDate()):''),t:fD(dt)}})};
+ const w=Math.ceil(L/n),v=[],c=[],labels=[];for(let i=0;i<L;i+=w){const sl=days.slice(i,i+w);v.push(sl.reduce((a,d)=>a+d.v,0));c.push(sl.reduce((a,d)=>a+d.c,0));const dt=new Date(T-(L-1-i)*DAY);labels.push({l:(i/w)%2===0?`${pad(dt.getDate())}/${pad(dt.getMonth()+1)}`:'',t:'Semaine du '+fD(dt)})}
+ return{v,c,labels};
+}
+function dualChart(a,b,labels,h,w){
+ const W=Math.max(220,w),H=Math.max(120,h),pl=34,pb=24,pt=14,iw=W-pl-10,ih=H-pb-pt;
+ const max=Math.max(4,...a),nice=Math.ceil(max/4)*4,bw=iw/a.length,pts=[],gid='au'+Math.random().toString(36).slice(2,7);
+ let g=`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--bar-a);stop-opacity:.9"/><stop offset="1" style="stop-color:var(--bar-b);stop-opacity:.15"/></linearGradient></defs>`;
+ for(let i=0;i<=4;i++){const y=pt+ih-ih*i/4;g+=`<line x1="${pl}" x2="${W-10}" y1="${y}" y2="${y}" style="stroke:var(--grid)"/><text x="${pl-8}" y="${y+4}" text-anchor="end" style="fill:var(--tick)" font-size="11">${nice*i/4}</text>`}
+ a.forEach((v,i)=>{const x=pl+i*bw+bw*.18,bwid=bw*.64,bh=ih*v/nice,y=pt+ih-bh;g+=`<rect x="${x}" y="${y}" width="${bwid}" height="${Math.max(bh,0)}" rx="${Math.min(7,bwid/2)}" fill="url(#${gid})"><title>${labels[i].t} : ${v} visite(s), ${b[i]} avec clic produit</title></rect>`;pts.push([x+bwid/2,pt+ih-ih*b[i]/nice]);if(labels[i].l)g+=`<text x="${x+bwid/2}" y="${H-5}" text-anchor="middle" style="fill:var(--xlab)" font-size="12">${labels[i].l}</text>`});
+ g+=`<path d="${smooth(pts)}" fill="none" style="stroke:var(--curve);filter:drop-shadow(0 0 6px var(--glow))" stroke-width="2.2"/>`;
+ if(a.length<=14)pts.forEach(p=>g+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" style="fill:var(--dot);stroke:var(--bar-a)" stroke-width="2"/>`);
+ return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block;max-width:100%">${g}</svg>`;
+}
+const myClients=()=>{const u=me();return u.role==='commercial'?DB.clients.filter(c=>c.repId===u.id):DB.clients.filter(c=>c.repId)};
+const AUDNOTE="Audience simulée — en production, un traceur léger dans chaque catalogue (ouverture du lien, fiche produit, panier, envoi) alimentera ces chiffres.";
+
+/* ---------- Accueil commercial : audience ---------- */
+function vDashCom(){
+ const u=me(),cls=myClients(),A=audience(cls,30,true),B=audience(cls,60,false),L=visible();
+ const prev={v:B.v-A.v,c:B.c-A.c,x:B.x-A.x,r:B.r-A.r};
+ const tr=(cur,old,inv)=>{if(!old)return'';const p=Math.round((cur-old)/old*100);const up=inv?p<=0:p>=0;return `<span class="trend ${up?'':'down'}">${icon(p>=0?'ur':'dr',13)}${p>=0?'+':''}${p}%</span>`};
+ const trPt=(cur,old,inv)=>{const d=cur-old;const up=inv?d<=0:d>=0;return `<span class="trend ${up?'':'down'}">${icon(d>=0?'ur':'dr',13)}${d>=0?'+':''}${d} pt</span>`};
+ const K=(ic,v,l,t,tip)=>`<div class="panel kpi" data-go="rapports" title="${esc(tip)}"><div class="ic">${icon(ic,22)}</div><div><div class="v">${v}</div><div class="l">${l}</div></div>${t}</div>`;
+ const cr=pct(A.c,A.v),xr=pct(A.x,A.v),tf=A.v?(A.r/A.v*100):0,cr0=pct(prev.c,prev.v),xr0=pct(prev.x,prev.v);
+ const relance=cls.map(c=>{const lr=DB.requests.filter(r=>r.clientId===c.id).reduce((m,r)=>Math.max(m,r.createdAt),0),ds=lr?Math.floor((Date.now()-lr)/DAY):30;const a=ds>=5?audience([c],Math.min(ds,30),false):null;return{c,a,ds,lr}}).filter(o=>o.a&&o.a.c>=2).sort((x,y)=>y.a.c-x.a.c);
+ const asleep=cls.filter(c=>!A.cl[c.id]||A.cl[c.id].v===0);
+ const F=[['Visites des catalogues',A.v,'eye'],['Ont cliqué sur un produit',A.c],['Ont ajouté au panier',A.k],['Ont envoyé une demande',A.r]];
+ const top=Object.entries(A.prod).sort((a,b)=>b[1]-a[1]).slice(0,12);
+ return `<div class="home">
+  <div class="h-greet c-greet"><h1 class="title">${greetW()} <b>${esc(u.first)},</b></h1><p class="sub">L'audience de vos catalogues auprès de vos clients (30 j).</p></div>
+  <div class="kpis h-kpis c-kpis">
+   ${K('ext',fmtN(A.v),'Visites catalogues',tr(A.v,prev.v),'Ouvertures du lien catalogue par vos clients')}
+   ${K('ur',cr+' %','Taux de clic',trPt(cr,cr0),'Part des visites avec au moins une fiche produit consultée')}
+   ${K('dr',xr+' %','Taux de sortie',trPt(xr,xr0,true),'Part des visites quittées sans aucun clic produit')}
+   ${K('send',tf.toFixed(1).replace('.',',')+' %','Transformation',tr(A.r,prev.r),'Demandes envoyées / visites')}
+  </div>
+  <div class="panel c-aud"><div class="ph"><h3>${icon('bars',20)} Audience de mes catalogues</h3><span class="row muted" style="font-size:12px;gap:12px"><span class="row" style="gap:5px"><i class="lg-b"></i>Visites</span><span class="row" style="gap:5px"><i class="lg-l"></i>Avec clic produit</span></span><div class="seg">${[7,30,90].map(p=>`<button class="${ST.period===p?'on':''}" data-act="period" data-v="${p}">${p}j</button>`).join('')}</div></div><div class="fill" id="audBox"></div></div>
+  <div class="panel c-fun"><div class="ph"><h3>${icon('list',20)} Parcours de vos clients</h3><span class="muted" style="font-size:12px">30 j</span></div>
+   <div class="fill funnel">${F.map(([l,n],i)=>`<div class="fstep"><div class="row" style="justify-content:space-between"><span>${l}</span><b>${fmtN(n)}${i?` <small>${pct(n,F[i-1][1])} %</small>`:''}</b></div><div class="bar"><i style="width:${Math.max(2,pct(n,A.v))}%"></i></div></div>`).join('')}
+   <p class="dim" style="font-size:11.5px;margin:6px 0 0">${AUDNOTE}</p></div></div>
+  <div class="panel c-rel"><div class="ph"><h3>${icon('bolt',20)} Clients à relancer</h3><span class="muted" style="font-size:12px">regardent sans commander</span></div>
+   <div class="fill scrolly">${relance.length?relance.map(({c,a,ds})=>`<div class="rrow" data-act="openclient" data-id="${c.id}"><span class="av sm">${initials(c.company)}</span><div style="flex:1;min-width:0"><div class="rn">${esc(c.company)}</div><div class="muted" style="font-size:12px">${fmtN(a.c)} fiches vues depuis sa dernière demande${a.k?` · <b style="color:var(--warn);font-weight:600">panier non envoyé</b>`:''}</div></div><span class="muted" style="font-size:12px;white-space:nowrap" title="Dernière visite ${ago(a.cl[c.id].last)}">${ds>=30?'aucune demande / 30 j':'dern. demande '+ds+' j'}</span>${icon('right',16)}</div>`).join('')+asleep.map(c=>`<div class="rrow" data-act="openclient" data-id="${c.id}"><span class="av sm">${initials(c.company)}</span><div style="flex:1;min-width:0"><div class="rn">${esc(c.company)}</div><div class="muted" style="font-size:12px"><b style="color:var(--danger);font-weight:600">aucune visite depuis 30 j</b> · renvoyer le lien catalogue</div></div>${icon('right',16)}</div>`).join(''):(asleep.length?asleep.map(c=>`<div class="rrow" data-act="openclient" data-id="${c.id}"><span class="av sm">${initials(c.company)}</span><div style="flex:1;min-width:0"><div class="rn">${esc(c.company)}</div><div class="muted" style="font-size:12px"><b style="color:var(--danger);font-weight:600">aucune visite depuis 30 j</b></div></div>${icon('right',16)}</div>`).join(''):'<div class="empty">Aucun client à relancer 🎉</div>')}</div></div>
+  <div class="panel c-top"><div class="ph"><h3>${icon('box',20)} Produits les plus consultés</h3><a href="#/stock" data-go="stock" class="row" style="font-size:13px;color:var(--text);gap:6px">Stock ${icon('right',16)}</a></div>
+   <div class="fill scrolly">${!window.INV?`<div class="empty">Chargement des produits…</div>`:top.map(([id,n],i)=>{const p=INV.products.find(x=>x.id===id);prepInv();return `<div class="rrow" data-act="openprod" data-id="${id}"><span class="rk">${i+1}</span><div class="inv-thumb">${p.img?`<img loading="lazy" src="${p.img}" alt="">`:''}</div><div style="flex:1;min-width:0"><div class="rn">${esc(p.name)}</div><div class="muted" style="font-size:12px">${esc(catName(p.cat))} · <span class="stag ${p.st}">${p.st==='out'?'rupture':fmtN(p.stock)+' pcs'}</span></div></div><b style="font-size:13px">${fmtN(n)}</b><span class="muted" style="font-size:11px">vues</span></div>`}).join('')}</div></div>
+  <div class="panel c-dem"><div class="ph" style="margin-bottom:0"><h3>${icon('inbox',20)} Mes demandes</h3></div><div class="list">${watchItems(L,u)}</div></div>
+ </div>`;
+}
+function drawDashCom(){
+ const b=$('#audBox');if(!b)return;const A=audience(myClients(),ST.period,false),S=bucket(A.days,13);
+ b.innerHTML=dualChart(S.v,S.c,S.labels,b.clientHeight,b.clientWidth);
+ if(!window.INV)loadInv();
+}
+
+/* ---------- Accueil admin : suivi des commandes & production ---------- */
+function vDashAdmin(){
+ const u=me(),L=DB.requests,now=Date.now();
+ if(!window.INV)loadInv();else prepInv();
+ const COLS=[['new','Nouvelles','inbox'],['progress','En cours commercial','refresh'],['adv',"Chez l'ADV",'send'],['closed','Saisies / clôturées (30 j)','check']];
+ const inCol=k=>L.filter(r=>status(r.statusId).group===k&&(k!=='closed'||now-lastStatusAt(r)<30*DAY)).sort((a,b)=>k==='closed'?lastStatusAt(b)-lastStatusAt(a):a.createdAt-b.createdAt);
+ const K=(k,l,ic)=>{const rs=inCol(k);return `<div class="panel kpi" data-act="filter" data-k="group" data-v="${k}"><div class="ic">${icon(ic,22)}</div><div><div class="v">${rs.length}</div><div class="l">${l}</div></div><span class="trend" style="color:var(--muted)">${eur(rs.reduce((a,r)=>a+reqAmt(r),0))}</span></div>`};
+ const pcard=r=>`<div class="kcard" data-act="openreq" data-id="${r.id}"><div class="row" style="justify-content:space-between;gap:6px"><span class="ref">${r.id}</span><span class="muted" style="font-size:11.5px">${ageTxt(r.createdAt)}</span></div><div class="kc">${esc(r.contact.company)}</div><div class="row" style="justify-content:space-between;gap:6px;font-size:12px"><span class="muted">${esc(catName(r.catalogueId))}${r.repId?'':' · <b style="color:var(--warn)">à attribuer</b>'}</span><b>${eur(reqAmt(r))}</b></div></div>`;
+ const invOk=!!(window.INV&&INV.ready);
+ const cstat=id=>{if(!invOk)return{n:'…',out:'…'};const P=INV.products.filter(p=>p.cat===id);return{n:P.length,out:P.filter(p=>p.st==='out').length}};
+ const alerts=invOk?INV.products.filter(p=>p.st!=='ok').sort((a,b)=>(a.st==='out'?0:1)-(b.st==='out'?0:1)||a.stock-b.stock):[];
+ return `<div class="home">
+  <div class="h-greet c-greet"><h1 class="title">${greetW()} <b>${esc(u.first)},</b></h1><p class="sub">Suivi des commandes et de la production des catalogues.</p></div>
+  <div class="kpis h-kpis c-kpis">${COLS.map(([k,l,ic])=>K(k,l,ic)).join('')}</div>
+  <div class="panel a-pipe"><div class="ph"><h3>${icon('list',20)} Suivi des commandes</h3><a href="#/demandes" data-act="filter" data-k="all" data-v="1" class="row" style="font-size:13px;color:var(--text);gap:6px">Toutes les demandes ${icon('right',16)}</a></div>
+   <div class="fill kanban">${COLS.map(([k,l])=>{const rs=inCol(k);return `<div class="kcol"><div class="kh"><span>${l}</span><b>${rs.length}</b></div><div class="kl">${rs.slice(0,25).map(pcard).join('')||'<div class="empty" style="padding:14px">—</div>'}</div></div>`}).join('')}</div></div>
+  <div class="panel a-cat"><div class="ph"><h3>${icon('grid',20)} Catalogues & production</h3><a href="#/catalogues" data-go="catalogues" class="row" style="font-size:13px;color:var(--text);gap:6px">Gérer ${icon('right',16)}</a></div>
+   <div class="fill scrolly">${DB.catalogues.map(c=>{const st=cstat(c.id);return `<div class="rrow"><i class="cdot" style="background:${catVar(c.id)}"></i><div style="flex:1;min-width:0"><div class="rn">${esc(c.name)} ${c.state==='publie'?'<span class="stag ok">publié</span>':'<span class="stag out">désactivé</span>'}</div><div class="muted" style="font-size:12px">MAJ ${catDate(c)} · ${st.n} produits · ${st.out} en rupture</div></div>${c.url?`<a class="iconbtn" style="width:34px;height:34px" href="${esc(c.url)}" target="_blank" rel="noopener" title="Ouvrir le catalogue">${icon('ext',15)}</a>`:''}</div>`}).join('')}</div></div>
+  <div class="panel a-last"><div class="ph"><h3>${icon('inbox',20)} Dernières demandes</h3></div><div class="fill" id="latestBox"></div></div>
+  <div class="panel a-stk"><div class="ph"><h3>${icon('alert',20)} Alertes stock</h3><a href="#/stock" data-act="stockout" class="row" style="font-size:13px;color:var(--text);gap:6px">Stock ${icon('right',16)}</a></div>
+   <div class="fill scrolly">${!invOk?'<div class="empty">Chargement de l\'inventaire…</div>':alerts.slice(0,30).map(p=>`<div class="rrow" data-act="openprod" data-id="${p.id}"><div class="inv-thumb">${p.img?`<img loading="lazy" src="${p.img}" alt="">`:''}</div><div style="flex:1;min-width:0"><div class="rn">${esc(p.name)}</div><div class="muted" style="font-size:12px">${esc(catName(p.cat))} · ${esc(p.brand)}</div></div><span class="stag ${p.st}">${p.st==='out'?'Rupture':fmtN(p.stock)+' pcs'}</span></div>`).join('')}</div></div>
+  <div class="panel a-watch"><div class="ph" style="margin-bottom:0"><h3>${icon('bolt',20)} À surveiller</h3></div><div class="list">${watchItems(L,u)}</div></div>
+ </div>`;
+}
+function drawDashAdmin(){
+ const lb=$('#latestBox');if(!lb)return;const latest=DB.requests.slice().sort((a,b)=>b.createdAt-a.createdAt);
+ lb.innerHTML=reqTable(latest.slice(0,1),true,true);const th=lb.querySelector('thead').offsetHeight,rh=lb.querySelector('tbody tr').offsetHeight||38;
+ lb.innerHTML=reqTable(latest.slice(0,Math.max(1,Math.floor((lb.clientHeight-th)/rh))),true,true);
+}
+
+/* ---------- Statistiques commercial ---------- */
+function vStats(){
+ const cls=myClients(),A=audience(cls,90,false),S=bucket(A.days,13);
+ const rowsCat=Object.entries(A.cat).sort((a,b)=>b[1].v-a[1].v),rowsCl=cls.map(c=>({c,a:A.cl[c.id]})).sort((x,y)=>y.a.v-x.a.v);
+ const tdr=(o)=>`<td style="text-align:right">${fmtN(o.v)}</td><td style="text-align:right">${pct(o.c,o.v)} %</td><td style="text-align:right">${pct(o.v-o.c,o.v)} %</td><td style="text-align:right">${fmtN(o.k)}</td><td style="text-align:right">${fmtN(o.r)}</td><td style="text-align:right">${o.v?(o.r/o.v*100).toFixed(1).replace('.',','):'0'} %</td>`;
+ const TH='<th style="text-align:right">Visites</th><th style="text-align:right">Taux de clic</th><th style="text-align:right">Taux de sortie</th><th style="text-align:right">Paniers</th><th style="text-align:right">Demandes</th><th style="text-align:right">Transfo.</th>';
+ return `<div class="head"><div class="grow"><h1 class="title"><b>Statistiques</b></h1><p class="sub">Audience de vos catalogues sur 90 jours${me().role==='commercial'?' — vos clients':''}.</p></div></div>
+ <div class="grid rep-grid" style="grid-template-columns:1.25fr 1fr;margin-top:20px">
+  <div class="panel"><div class="ph"><h3>${icon('bars',20)} Visites & clics (90 j)</h3><span class="row muted" style="font-size:12px;gap:12px"><span class="row" style="gap:5px"><i class="lg-b"></i>Visites</span><span class="row" style="gap:5px"><i class="lg-l"></i>Avec clic produit</span></span></div><div class="rep-chart" id="statChart"></div></div>
+  <div class="panel"><div class="ph"><h3>${icon('grid',20)} Par catalogue</h3></div><div class="tblwrap"><table class="tbl"><thead><tr><th>Catalogue</th>${TH}</tr></thead><tbody>${rowsCat.map(([id,o])=>`<tr><td>${esc(catName(id))}</td>${tdr(o)}</tr>`).join('')}</tbody></table></div></div>
+  <div class="panel" style="grid-column:1/-1"><div class="ph"><h3>${icon('users',20)} Par client</h3><span class="muted" style="font-size:12px">${AUDNOTE}</span></div><div class="tblwrap"><table class="tbl"><thead><tr><th>Client</th><th>Dernière visite</th>${TH}</tr></thead><tbody>${rowsCl.map(({c,a})=>`<tr class="click" data-act="openclient" data-id="${c.id}"><td><span class="row"><span class="av sm">${initials(c.company)}</span>${esc(c.company)}</span></td><td class="muted">${a.last?ago(a.last):'—'}</td>${tdr(a)}</tr>`).join('')}</tbody></table></div></div>
+ </div>`;
 }
 function lastStatusAt(r){const h=r.history.filter(x=>x.type==='status');return h.length?h[h.length-1].at:r.createdAt}
 function reqTable(list,compact,fit){
@@ -1267,6 +1437,7 @@ document.addEventListener('click',e=>{
   case 'newcat':modal(`<h3>Nouveau catalogue</h3><div class="form"><label>Nom *<input class="field" id="cc-name"></label><label>Famille<input class="field" id="cc-family"></label><label>Hébergement<select class="field" id="cc-host"><option>GitHub Pages</option><option>Hébergé dans le Hub</option></select></label><label>URL<input class="field" id="cc-url" placeholder="https://"></label></div><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" data-act="close">Annuler</button><button class="btn primary" data-act="createcat">Créer</button></div>`);break;
   case 'createcat':{const n=$('#cc-name').value.trim();if(!n)return toast('Nom obligatoire');const cid=n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'')||uid('k');DB.catalogues.push({id:cid,name:n,family:$('#cc-family').value.trim()||n,state:'desactive',hosting:$('#cc-host').value,url:$('#cc-url').value.trim(),access:'À définir'});CAT_COLORS[cid]='#b8f7df';PRODUCTS[cid]=PRODUCTS.pem;audit('Catalogue créé : '+n);save();closeAll();render();break}
   case 'ntab':ST.ntab=v;render();break;
+  case 'stockout':INVST.status='low';INVST.cat='';go('stock');break;
   case 'openprod':e.stopPropagation();prodDrawer(id);break;
   case 'invset':INVST[a.dataset.k]=v;if(a.dataset.k==='cat'){INVST.sub='';INVST.brand=''}INVST.limit=60;render();break;
   case 'invview':INVST.view=v;render();break;
@@ -1313,7 +1484,7 @@ const INVST={status:'all',cat:'',sub:'',brand:'',sort:'az',pmin:'',pmax:'',q:'',
 let INV_LOADING=false,INV_ERR=false;
 const STLBL={ok:'En stock',low:'Stock bas',out:'Rupture'};
 function h32(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
-function loadInv(){if(window.INV||INV_LOADING)return;INV_LOADING=true;INV_ERR=false;const sc=document.createElement('script');sc.src='inventaire.js?v=1';sc.onload=()=>{INV_LOADING=false;prepInv();if(ST.view==='stock')render()};sc.onerror=()=>{INV_LOADING=false;INV_ERR=true;if(ST.view==='stock')render()};document.head.appendChild(sc)}
+function loadInv(){if(window.INV||INV_LOADING)return;INV_LOADING=true;INV_ERR=false;const sc=document.createElement('script');sc.src='inventaire.js?v=1';sc.onload=()=>{INV_LOADING=false;prepInv();if(['stock','dashboard'].includes(ST.view))render()};sc.onerror=()=>{INV_LOADING=false;INV_ERR=true;if(ST.view==='stock')render()};document.head.appendChild(sc)}
 function prepInv(){
  if(!window.INV||INV.ready)return;const now=Date.now();
  INV.products.forEach(p=>{
