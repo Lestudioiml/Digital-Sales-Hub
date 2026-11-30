@@ -496,7 +496,7 @@ html[data-theme=light] .hero .cta{background:#e4f1e8;color:#1f6b45;border-color:
     <div class="side-bottom">
       <nav class="nav" id="nav2"></nav>
       <div class="themesw" id="themesw"><i class="knob"></i><button data-act="theme" data-v="dark" aria-label="Mode nuit" title="Mode nuit"><span data-ic="moon"></span></button><button data-act="theme" data-v="light" aria-label="Mode jour" title="Mode jour"><span data-ic="sun"></span></button></div>
-      <div class="status"><i></i>En ligne<br><span class="dim">v0.7.1 démo</span></div>
+      <div class="status"><i></i>En ligne<br><span class="dim">v0.8 démo</span></div>
     </div>
   </aside>
   <main class="main">
@@ -610,7 +610,7 @@ function seed(){
   {id:'maroquinerie',name:'Maroquinerie',family:'Maroquinerie / Handbags',state:'publie',hosting:'GitHub Pages',url:'https://lestudioiml.github.io/Catalogue/Catalogue-HANDBAGS-26-11-2026.html',access:'Tous les clients autorisés'},
   {id:'jouet',name:'Jouet',family:'Jouet / Toys',state:'publie',hosting:'GitHub Pages',url:'https://lestudioiml.github.io/Catalogue/Catalogue-JOUETS-20-11-2026.html',access:'Tous les clients autorisés'},
   {id:'pem',name:'PEM',family:'Petite maroquinerie & accessoires',state:'publie',hosting:'GitHub Pages',url:'https://lestudioiml.github.io/Catalogue/Catalogue-PEM-23-11-2026.html',access:'Tous les clients autorisés'},
-  {id:'parfum',name:'Parfum',family:'Parfum',state:'desactive',hosting:'À renseigner',url:'',access:'À définir'}
+  {id:'parfum',name:'Parfum',family:'Parfum — Maison des Parfumeurs',state:'publie',hosting:'GitHub Pages',url:'https://lestudioiml.github.io/Catalogue/Catalogue-PARFUM-27-11-2026.html',access:'Tous les clients autorisés'}
  ];
  const ALL=['bagagerie','maroquinerie','jouet','pem','parfum'], BM=['bagagerie','maroquinerie'], PEM=['pem'], GMS=['bagagerie','maroquinerie','jouet','pem'];
  const CL=[
@@ -687,6 +687,7 @@ function catName(id,list){const c=(list||DB.catalogues).find(c=>c.id===id);retur
 let DB;
 try{DB=JSON.parse(localStorage.getItem(LS))}catch(e){}
 if(!DB||DB.v!==3)DB=seed();
+{const pf=DB.catalogues.find(c=>c.id==='parfum');if(pf&&!pf.url){Object.assign(pf,{family:'Parfum — Maison des Parfumeurs',state:'publie',hosting:'GitHub Pages',url:'https://lestudioiml.github.io/Catalogue/Catalogue-PARFUM-27-11-2026.html',access:'Tous les clients autorisés'})}}
 function save(){try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){}}
 save();
 
