@@ -631,7 +631,7 @@ html[data-theme=light] .lurl{color:#1f6b45}
     <div class="side-bottom">
       <nav class="nav" id="nav2"></nav>
       <div class="themesw" id="themesw"><i class="knob"></i><button data-act="theme" data-v="dark" aria-label="Mode nuit" title="Mode nuit"><span data-ic="moon"></span></button><button data-act="theme" data-v="light" aria-label="Mode jour" title="Mode jour"><span data-ic="sun"></span></button></div>
-      <div class="status"><i></i>En ligne<br><span class="dim">v0.12 démo</span></div>
+      <div class="status"><i></i>En ligne<br><span class="dim">v0.13 démo</span></div>
     </div>
   </aside>
   <main class="main">
@@ -1275,9 +1275,27 @@ function vUsers(){
  ${[['Voir toutes les demandes','Oui','Non','Oui'],['Voir ses demandes / non attribuées','Oui','Oui','Oui'],['Attribuer / réattribuer un client','Oui','Oui','Oui'],['Modifier le statut, commenter','Oui','Oui','Oui'],['Confirmer la réception d\'un e-mail','Oui','Oui','Oui si concernée'],['Modifier produits / quantités','Non (V1)','Non','Non'],['Gérer utilisateurs & paramètres','Oui','Non','Non']].map(r=>`<tr>${r.map((c,i)=>`<td class="${i&&c.startsWith('Non')?'dim':''}">${c}</td>`).join('')}</tr>`).join('')}
  </tbody></table></div></div>`;
 }
+
+/* ============ Journal du traceur (mode test) ============ */
+const EVLBL={ouverture:'Ouverture du catalogue',fiche:'Fiche produit consultée',panier:'Ajout au panier',envoi:'Commande envoyée par e-mail',export:'Export du panier',sortie:'Sortie'};
+function trackEvents(){try{return JSON.parse(localStorage.getItem('relia-track-test')||'[]')}catch(e){return[]}}
+function tokenMap(){const m={};DB.clients.forEach(c=>Object.entries(c.links||{}).forEach(([cat,l])=>m[l.t]={c,cat}));return m}
+function vTrack(){
+ const E=trackEvents().slice().reverse(),M=tokenMap();
+ const who=e=>M[e.c]?esc(M[e.c].c.company):`<span class="dim">code inconnu ${esc(e.c)}</span>`;
+ const det=e=>{const d=e.d||{};if(e.t==='sortie')return `${Math.round((d.ms||0)/1000)} s · ${d.fiches||0} fiche(s)`;if(d.ref){const p=window.INV&&INV.products.find(p=>p.v.some(v=>v.ref===d.ref));return esc(p?p.name+' · '+d.ref:d.ref)}return d.via?esc(d.via):''};
+ const by={};E.forEach(e=>{const k=M[e.c]?M[e.c].c.id:'?'+e.c;const o=by[k]=by[k]||{s:new Set(),f:0,p:0,x:0,last:0,cats:new Set(),tok:e.c};o.s.add(e.s);o.cats.add(catName(M[e.c]?M[e.c].cat:e.cat));if(e.t==='fiche')o.f++;if(e.t==='panier')o.p++;if(e.t==='envoi'||e.t==='export')o.x++;o.last=Math.max(o.last,e.at)});
+ return `<div class="ph"><h3>Suivi des catalogues</h3><button class="btn sm" data-act="trkrefresh">${icon('refresh',14)} Actualiser</button>${E.length?`<button class="btn sm danger" data-act="trkclear">Vider le journal de test</button>`:''}</div>
+ <div class="kv" style="margin-bottom:14px"><div><small>Traceur</small><span class="stag ok">Installé</span> dans les 5 catalogues</div><div><small>Serveur de réception (étape 3)</small><span class="stag low">Non configuré</span> — seuls les tests internes sont enregistrés</div></div>
+ <p class="muted" style="font-size:12.5px;line-height:1.55;margin:0 0 12px">Le traceur ne s'active que sur un <b>lien personnalisé</b> (fiche client). Sans serveur, il reste inerte pour les clients : rien n'est envoyé ni stocké. Pour tester, ouvrez un lien avec le bouton <b>Tester</b> d'une fiche client, naviguez dans le catalogue, puis revenez ici et cliquez sur <b>Actualiser</b>. Les événements de test restent dans ce navigateur.</p>
+ ${Object.keys(by).length?`<div class="tblwrap" style="margin-bottom:14px"><table class="tbl"><thead><tr><th>Client</th><th>Catalogues</th><th style="text-align:right">Visites</th><th style="text-align:right">Fiches vues</th><th style="text-align:right">Ajouts panier</th><th style="text-align:right">Envois / exports</th><th>Dernière activité</th></tr></thead><tbody>${Object.entries(by).map(([k,o])=>`<tr><td>${who({c:o.tok})}</td><td class="muted" style="font-size:12px">${[...o.cats].map(esc).join(', ')}</td><td style="text-align:right">${o.s.size}</td><td style="text-align:right">${o.f}</td><td style="text-align:right">${o.p}</td><td style="text-align:right">${o.x}</td><td class="muted">${ago(o.last)}</td></tr>`).join('')}</tbody></table></div>`:''}
+ <div class="tblwrap"><table class="tbl"><thead><tr><th>Date</th><th>Client</th><th>Catalogue</th><th>Événement</th><th>Détail</th></tr></thead><tbody>
+ ${E.slice(0,200).map(e=>`<tr><td class="muted" style="white-space:nowrap">${fDT(e.at)}</td><td>${who(e)}</td><td>${esc(catName(M[e.c]?M[e.c].cat:e.cat))}</td><td>${EVLBL[e.t]||esc(e.t)}</td><td class="muted">${det(e)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Aucun événement de test pour l’instant.</td></tr>'}
+ </tbody></table></div>`;
+}
 function vSettings(){
  const t=ST.setTab;
- const tabs=[['identite','Identité'],['workflow','Workflow des demandes'],['messages','Messages clients'],['donnees','Données et imports'],['securite','Sécurité & audit']];
+ const tabs=[['identite','Identité'],['workflow','Workflow des demandes'],['messages','Messages clients'],['donnees','Données et imports'],['securite','Sécurité & audit'],['suivi','Suivi catalogues']];
  let body='';
  if(t==='identite')body=`<div class="ph"><h3>Identité du Hub</h3></div><div class="form"><label>Nom du Hub<input class="field" data-set="hubName" value="${esc(DB.settings.hubName)}"></label><label>Signature<input class="field" data-set="company" value="${esc(DB.settings.company)}"></label></div><div style="margin-top:16px"><button class="btn primary" data-act="savesettings">${icon('check',16)} Enregistrer</button></div>`;
  if(t==='workflow')body=`<div class="ph"><h3>Statuts et groupes de compteurs</h3><button class="btn sm" data-act="newstatus">${icon('plus',14)} Ajouter un statut</button></div>
@@ -1293,6 +1311,7 @@ function vSettings(){
  if(t==='donnees')body=`<div class="ph"><h3>Données, imports et exports</h3></div>
   <div class="row" style="flex-wrap:wrap"><button class="btn" data-act="import">${icon('upload',16)} Importer des clients (Excel)</button><button class="btn" data-act="template">${icon('download',16)} Modèle d'import</button><button class="btn" data-act="export-clients">${icon('download',16)} Exporter les clients</button><button class="btn" data-act="export-reqs-all">${icon('download',16)} Exporter les demandes</button></div>
   <div class="notice" style="margin-top:20px">${icon('refresh',18)}<span style="flex:1">Réinitialiser les données de démonstration de ce navigateur.</span><button class="btn sm danger" data-act="reset">Réinitialiser</button></div>`;
+ if(t==='suivi'){if(!window.INV)loadInv();body=vTrack()}
  if(t==='securite')body=`<div class="ph"><h3>Journal d'audit</h3><span class="muted" style="font-size:12px">${DB.audit.length} entrées</span></div>
   <div class="timeline">${DB.audit.slice(0,60).map(a=>`<div class="ev">${esc(a.text)}<small>${fDT(a.at)} • ${esc(userName(a.by))}</small></div>`).join('')}</div>
   <div class="notice" style="margin-top:16px">${icon('lock',18)}<span>En production : authentification individuelle (activation, réinitialisation), mots de passe hachés, contrôle des droits côté serveur, sauvegardes et revue RGPD.</span></div>`;
@@ -1356,7 +1375,7 @@ function linksBlock(c){
   return `<div class="lrow"><i class="cdot" style="background:${catVar(k.id)}"></i><div style="flex:1;min-width:0"><div class="rn">${esc(k.name)}${k.state!=='publie'?' <span class="stag out">non publié</span>':''}</div>
    <div class="lurl" title="${esc(u)}">${u?esc(u.replace(/^https?:\/\//,'')):'Catalogue sans lien publié'}</div>
    ${l?`<div class="dim" style="font-size:11.5px">Créé le ${fD(l.at)}${l.sent?` · envoyé ${l.sent} fois (dernier ${fD(l.last)})`:''}</div>`:''}</div>
-   ${u?`<button class="btn sm" data-act="lcopy" data-id="${c.id}" data-v="${k.id}">${icon('copy',14)} Copier</button><button class="btn sm" data-act="lmail" data-id="${c.id}" data-v="${k.id}" title="Préparer un e-mail avec le lien">${icon('mail',14)}</button><button class="btn sm ghost" data-act="lnew" data-id="${c.id}" data-v="${k.id}" title="Générer un nouveau code (l'ancien lien ne sera plus attribué à ce client)">${icon('refresh',14)}</button>`:''}</div>`}).join('')}</div>`;
+   ${u?`<button class="btn sm" data-act="lcopy" data-id="${c.id}" data-v="${k.id}">${icon('copy',14)} Copier</button><button class="btn sm" data-act="lmail" data-id="${c.id}" data-v="${k.id}" title="Préparer un e-mail avec le lien">${icon('mail',14)}</button><a class="btn sm ghost" href="${esc(u+'&relia_test=1')}" target="_blank" rel="noopener" title="Ouvrir le lien en mode test : vos clics apparaîtront dans Paramètres › Suivi catalogues">${icon('ext',14)} Tester</a><button class="btn sm ghost" data-act="lnew" data-id="${c.id}" data-v="${k.id}" title="Générer un nouveau code (l'ancien lien ne sera plus attribué à ce client)">${icon('refresh',14)}</button>`:''}</div>`}).join('')}</div>`;
 }
 function markSent(c,catId){const l=clientLink(c,catId,true);l.sent=(l.sent||0)+1;l.last=Date.now();save()}
 function clientDrawer(id){
@@ -1457,6 +1476,8 @@ document.addEventListener('click',e=>{
    const sub=`Catalogue ${k.name} — ${DB.settings.company||'Relia'}`,body=`Bonjour ${c.contact||''},\n\nVoici le lien vers notre catalogue ${k.name} :\n${u}\n\nVous pouvez composer votre sélection et nous la transmettre directement depuis le catalogue.\n\nBien cordialement,\n${rep.first} ${rep.last}`;
    markSent(c,v);audit(`E-mail préparé avec le lien ${k.name} pour ${c.company}`);location.href=`mailto:${encodeURIComponent(c.email||'')}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;setTimeout(()=>clientDrawer(id),300);break}
   case 'lnew':{const c=client(id),k=DB.catalogues.find(x=>x.id===v);if(!confirm(`Générer un nouveau lien ${k.name} pour ${c.company} ?\nL'ancien lien ne sera plus attribué à ce client.`))return;c.links[v]={t:newToken(),at:Date.now(),by:DB.me,sent:0};save();audit(`Lien catalogue ${k.name} régénéré pour ${c.company}`);clientDrawer(id);toast('Nouveau lien généré');break}
+  case 'trkrefresh':render();toast('Journal actualisé');break;
+  case 'trkclear':if(confirm('Vider le journal des événements de test de ce navigateur ?')){try{localStorage.removeItem('relia-track-test')}catch(e){}render()}break;
   case 'saveclient':{const c=client(id);document.querySelectorAll('[data-cl]').forEach(i=>c[i.dataset.cl]=i.value.trim());audit('Fiche client modifiée : '+c.company);save();render();toast('Fiche enregistrée');break}
   case 'newclient':modal(`<h3>Nouveau client</h3><div class="form"><label class="full">Société / magasin *<input class="field" id="nc-company"></label><label>Code client<input class="field" id="nc-code"></label><label>Contact<input class="field" id="nc-contact"></label><label>E-mail<input class="field" id="nc-email"></label><label>Téléphone<input class="field" id="nc-phone"></label><label class="full">Commercial attitré<select class="field" id="nc-rep"><option value="">— À attribuer —</option>${DB.users.filter(u=>u.role==='commercial').map(u=>`<option value="${u.id}">${esc(u.first+' '+u.last)}</option>`).join('')}</select></label></div><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" data-act="close">Annuler</button><button class="btn primary" data-act="createclient">Créer</button></div>`);break;
   case 'createclient':{const g=k=>$('#nc-'+k).value.trim();if(!g('company'))return toast('Société obligatoire');const dup=DB.clients.find(c=>c.company.toLowerCase()===g('company').toLowerCase()||(g('code')&&c.code===g('code')));if(dup&&!confirm(`Doublon possible : ${dup.company}. Créer quand même ?`))return;const rep=g('rep')||null;DB.clients.push({id:uid('c'),company:g('company'),code:g('code'),contact:g('contact'),email:g('email'),phone:g('phone'),repId:rep,segment:'Retail',createdAt:Date.now(),repHistory:rep?[{at:Date.now(),from:null,to:rep,by:DB.me}]:[]});audit('Client créé : '+g('company'));save();closeAll();render();toast('Client créé');break}
@@ -1517,7 +1538,7 @@ const INVST={status:'all',cat:'',sub:'',brand:'',sort:'az',pmin:'',pmax:'',q:'',
 let INV_LOADING=false,INV_ERR=false;
 const STLBL={ok:'En stock',low:'Stock bas',out:'Rupture'};
 function h32(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
-function loadInv(){if(window.INV||INV_LOADING)return;INV_LOADING=true;INV_ERR=false;const sc=document.createElement('script');sc.src='inventaire.js?v=1';sc.onload=()=>{INV_LOADING=false;prepInv();if(['stock','dashboard'].includes(ST.view))render()};sc.onerror=()=>{INV_LOADING=false;INV_ERR=true;if(ST.view==='stock')render()};document.head.appendChild(sc)}
+function loadInv(){if(window.INV||INV_LOADING)return;INV_LOADING=true;INV_ERR=false;const sc=document.createElement('script');sc.src='inventaire.js?v=1';sc.onload=()=>{INV_LOADING=false;prepInv();if(['stock','dashboard','parametres'].includes(ST.view))render()};sc.onerror=()=>{INV_LOADING=false;INV_ERR=true;if(ST.view==='stock')render()};document.head.appendChild(sc)}
 function prepInv(){
  if(!window.INV||INV.ready)return;const now=Date.now();
  INV.products.forEach(p=>{
