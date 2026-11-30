@@ -598,6 +598,14 @@ html[data-theme=light] .kcard{background:#fff}
 .kc{font-weight:600;margin:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .c-dem .list,.a-watch .list{flex:1;min-height:0;overflow:auto}
 @media (max-width:1100px),(max-height:600px){.home>*{grid-column:1/-1!important}.c-kpis{grid-template-columns:repeat(2,1fr)!important}.home>.panel{min-height:300px}.kanban{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ===== v0.12 : liens catalogue personnalisés ===== */
+.links{display:flex;flex-direction:column;gap:8px}
+.lrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+html[data-theme=light] .lrow{background:#f7f8f6}
+.lurl{font-size:12px;color:var(--accent-2);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-theme=light] .lurl{color:#1f6b45}
+.lrow .btn.sm{flex:none}
 </style>
 </head>
 <body>
@@ -623,7 +631,7 @@ html[data-theme=light] .kcard{background:#fff}
     <div class="side-bottom">
       <nav class="nav" id="nav2"></nav>
       <div class="themesw" id="themesw"><i class="knob"></i><button data-act="theme" data-v="dark" aria-label="Mode nuit" title="Mode nuit"><span data-ic="moon"></span></button><button data-act="theme" data-v="light" aria-label="Mode jour" title="Mode jour"><span data-ic="sun"></span></button></div>
-      <div class="status"><i></i>En ligne<br><span class="dim">v0.11 démo</span></div>
+      <div class="status"><i></i>En ligne<br><span class="dim">v0.12 démo</span></div>
     </div>
   </aside>
   <main class="main">
@@ -1333,12 +1341,32 @@ function reqDrawer(id){
   <div class="timeline">${hist.map(h=>`<div class="ev">${esc(h.text)}<small>${fDT(h.at)} • ${h.by?esc(userName(h.by)):'Système'}</small></div>`).join('')}</div>
  </div>`);
 }
+
+/* ============ Liens catalogue personnalisés (v0.12) ============ */
+const B62='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+function newToken(){const used=new Set(DB.clients.flatMap(c=>Object.values(c.links||{}).map(l=>l.t)));let t;do{const a=new Uint32Array(8);(window.crypto||{getRandomValues:x=>x.map(()=>Math.random()*4e9)}).getRandomValues(a);t=[...a].map(x=>B62[x%B62.length]).join('')}while(used.has(t));return t}
+function clientCats(c){return DB.catalogues.filter(k=>(!c.cats||c.cats.includes(k.id)))}
+function clientLink(c,catId,create){c.links=c.links||{};let l=c.links[catId];if(!l&&create){l=c.links[catId]={t:newToken(),at:Date.now(),by:DB.me,sent:0};save()}return l}
+function linkUrl(cat,l){return cat.url?cat.url+(cat.url.includes('?')?'&':'?')+'c='+l.t:''}
+function linksBlock(c){
+ const cats=clientCats(c);
+ return `<div class="sec-t">${icon('ext',14)} Liens catalogue personnalisés</div>
+ <p class="muted" style="font-size:12.5px;margin:-4px 0 0;line-height:1.5">À envoyer à ce client à la place du lien générique : ses visites, clics et paniers lui seront attribués dans les Statistiques. Le code ne révèle ni son nom ni son code client.</p>
+ <div class="links">${cats.map(k=>{const l=clientLink(c,k.id,k.state==='publie'&&!!k.url),u=l?linkUrl(k,l):'';
+  return `<div class="lrow"><i class="cdot" style="background:${catVar(k.id)}"></i><div style="flex:1;min-width:0"><div class="rn">${esc(k.name)}${k.state!=='publie'?' <span class="stag out">non publié</span>':''}</div>
+   <div class="lurl" title="${esc(u)}">${u?esc(u.replace(/^https?:\/\//,'')):'Catalogue sans lien publié'}</div>
+   ${l?`<div class="dim" style="font-size:11.5px">Créé le ${fD(l.at)}${l.sent?` · envoyé ${l.sent} fois (dernier ${fD(l.last)})`:''}</div>`:''}</div>
+   ${u?`<button class="btn sm" data-act="lcopy" data-id="${c.id}" data-v="${k.id}">${icon('copy',14)} Copier</button><button class="btn sm" data-act="lmail" data-id="${c.id}" data-v="${k.id}" title="Préparer un e-mail avec le lien">${icon('mail',14)}</button><button class="btn sm ghost" data-act="lnew" data-id="${c.id}" data-v="${k.id}" title="Générer un nouveau code (l'ancien lien ne sera plus attribué à ce client)">${icon('refresh',14)}</button>`:''}</div>`}).join('')}</div>`;
+}
+function markSent(c,catId){const l=clientLink(c,catId,true);l.sent=(l.sent||0)+1;l.last=Date.now();save()}
 function clientDrawer(id){
  const c=client(id);if(!c)return;ST.openReq=null;
  const rs=DB.requests.filter(r=>r.clientId===id).sort((a,b)=>b.createdAt-a.createdAt);
  const reps=DB.users.filter(x=>x.role==='commercial'&&x.state!=='desactive');
  openDrawer(`<div class="dh"><span class="av">${initials(c.company)}</span><div style="flex:1"><h2 style="margin:0;font-size:22px">${esc(c.company)}</h2><div class="muted" style="font-size:13px;margin-top:4px">${esc(c.code||'Code client non renseigné')} • ${rs.length} demande(s)</div></div><button class="iconbtn" data-act="close">${icon('x')}</button></div>
  <div class="db">
+  ${linksBlock(c)}
+  <div class="sec-t">${icon('user',14)} Coordonnées</div>
   <div class="form">
    <label>Société / magasin<input class="field" data-cl="company" value="${esc(c.company)}"></label>
    <label>Code client<input class="field" data-cl="code" value="${esc(c.code)}"></label>
@@ -1424,6 +1452,11 @@ document.addEventListener('click',e=>{
   case 'setstatus':{const r=req(id),sid=$('#stsel').value;let reason='';if(status(sid).id==='s7'){reason=prompt('Motif de clôture (commande finalisée, demande abandonnée…)','Commande finalisée');if(reason===null)return}setStatus(r,sid,reason);save();render();reqDrawer(id);toast('Statut mis à jour');break}
   case 'toadv':{const r=req(id);const adv=DB.statuses.find(s=>s.group==='adv'&&s.active);if(!adv)return toast('Aucun statut ADV actif');setStatus(r,adv.id);save();render();reqDrawer(id);toast(id+' transmise à l\'ADV');break}
   case 'comment':{const t=$('#cmtxt').value.trim();if(!t)return;const r=req(id);r.comments.push({at:Date.now(),by:DB.me,text:t});r.history.push({at:Date.now(),by:DB.me,type:'comment',text:'Commentaire interne ajouté'});save();reqDrawer(id);break}
+  case 'lcopy':{const c=client(id),k=DB.catalogues.find(x=>x.id===v),u=linkUrl(k,clientLink(c,v,true));navigator.clipboard?.writeText(u).then(()=>toast('Lien de '+c.company+' copié'),()=>toast(u));markSent(c,v);audit(`Lien catalogue ${k.name} copié pour ${c.company}`);clientDrawer(id);break}
+  case 'lmail':{const c=client(id),k=DB.catalogues.find(x=>x.id===v),u=linkUrl(k,clientLink(c,v,true)),rep=me();
+   const sub=`Catalogue ${k.name} — ${DB.settings.company||'Relia'}`,body=`Bonjour ${c.contact||''},\n\nVoici le lien vers notre catalogue ${k.name} :\n${u}\n\nVous pouvez composer votre sélection et nous la transmettre directement depuis le catalogue.\n\nBien cordialement,\n${rep.first} ${rep.last}`;
+   markSent(c,v);audit(`E-mail préparé avec le lien ${k.name} pour ${c.company}`);location.href=`mailto:${encodeURIComponent(c.email||'')}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;setTimeout(()=>clientDrawer(id),300);break}
+  case 'lnew':{const c=client(id),k=DB.catalogues.find(x=>x.id===v);if(!confirm(`Générer un nouveau lien ${k.name} pour ${c.company} ?\nL'ancien lien ne sera plus attribué à ce client.`))return;c.links[v]={t:newToken(),at:Date.now(),by:DB.me,sent:0};save();audit(`Lien catalogue ${k.name} régénéré pour ${c.company}`);clientDrawer(id);toast('Nouveau lien généré');break}
   case 'saveclient':{const c=client(id);document.querySelectorAll('[data-cl]').forEach(i=>c[i.dataset.cl]=i.value.trim());audit('Fiche client modifiée : '+c.company);save();render();toast('Fiche enregistrée');break}
   case 'newclient':modal(`<h3>Nouveau client</h3><div class="form"><label class="full">Société / magasin *<input class="field" id="nc-company"></label><label>Code client<input class="field" id="nc-code"></label><label>Contact<input class="field" id="nc-contact"></label><label>E-mail<input class="field" id="nc-email"></label><label>Téléphone<input class="field" id="nc-phone"></label><label class="full">Commercial attitré<select class="field" id="nc-rep"><option value="">— À attribuer —</option>${DB.users.filter(u=>u.role==='commercial').map(u=>`<option value="${u.id}">${esc(u.first+' '+u.last)}</option>`).join('')}</select></label></div><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" data-act="close">Annuler</button><button class="btn primary" data-act="createclient">Créer</button></div>`);break;
   case 'createclient':{const g=k=>$('#nc-'+k).value.trim();if(!g('company'))return toast('Société obligatoire');const dup=DB.clients.find(c=>c.company.toLowerCase()===g('company').toLowerCase()||(g('code')&&c.code===g('code')));if(dup&&!confirm(`Doublon possible : ${dup.company}. Créer quand même ?`))return;const rep=g('rep')||null;DB.clients.push({id:uid('c'),company:g('company'),code:g('code'),contact:g('contact'),email:g('email'),phone:g('phone'),repId:rep,segment:'Retail',createdAt:Date.now(),repHistory:rep?[{at:Date.now(),from:null,to:rep,by:DB.me}]:[]});audit('Client créé : '+g('company'));save();closeAll();render();toast('Client créé');break}
