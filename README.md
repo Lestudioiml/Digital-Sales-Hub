@@ -1,4 +1,4 @@
-# Relia — Digital Sales Hub (prototype V0.7)
+# Relia — Digital Sales Hub (prototype V0.9)
 
 Prototype front-end du **Digital Sales Hub** (cahier des charges DSH v1, novembre 2026).
 Application web interne qui centralise les demandes issues des catalogues digitaux.
@@ -8,6 +8,12 @@ Application web interne qui centralise les demandes issues des catalogues digita
 
 ## Contenu
 - `index.html` — application monopage (HTML/CSS/JS, sans build). Excel via SheetJS (CDN).
+- `inventaire.js` — inventaire produits généré depuis les catalogues (script de génération hors dépôt).
+
+## Nouveautés V0.9
+- Nouvel onglet **Stock / Inventaire** : 688 produits réels extraits des 5 catalogues publiés (bagagerie, maroquinerie, jouet, PEM, parfum) avec références, EAN, coloris, PCB, prix tarif HT et PVC.
+- Filtres état du stock / catalogue / sous-catégorie / marque / prix, tri, recherche (nom, réf, EAN), vue grille ou liste, fiche produit avec stock par coloris, export Excel ; option « Mon périmètre » pour les commerciaux.
+- Données dans `inventaire.js` (chargé à l'ouverture de l'onglet). **Niveaux de stock simulés** — à brancher sur Cegid / Odoo en production.
 
 ## Nouveautés V0.7
 - Administrateur : Mikael Perrier ; ADV : Karen Tordjman.
