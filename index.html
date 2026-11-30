@@ -546,6 +546,26 @@ html[data-theme=light] .stag.low{color:#d63d64}
   .side .status{display:none}
 }
 @media (max-width:1100px){.inv{grid-template-columns:1fr}.inv-f{max-height:none}.inv-main{overflow:visible}}
+
+/* ===== v0.10 : Stock simplifié (usage rendez-vous) ===== */
+.inv-head .inv-search{max-width:640px;height:52px;font-size:15px}
+.inv-head .inv-search input{font-size:15px}
+.inv-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between}
+.inv-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.inv-tabs::-webkit-scrollbar{display:none}
+.inv-tabs button{white-space:nowrap}
+.inv-seg button{padding:8px 14px;font-size:13px}
+.inv-seg button small{opacity:.65;margin-left:2px}
+.inv-main{flex:1}
+.inv-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.pfoot{display:flex;align-items:center;gap:7px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px}
+.pfoot .pp{margin-left:auto;font-weight:600;white-space:nowrap}
+.pfoot .pp small{font-weight:400;color:var(--muted);font-size:11px}
+.sdot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.sdot.low{background:var(--warn);box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 22%,transparent)}
+.sdot.out{background:var(--danger);box-shadow:0 0 0 3px color-mix(in srgb,var(--danger) 22%,transparent)}
+.pname{font-size:15.5px}
+@media (min-width:1101px) and (min-height:601px){body:not(.is-home) #view>.inv-main{flex:1 1 auto;min-height:0;overflow:auto}}
 </style>
 </head>
 <body>
@@ -571,7 +591,7 @@ html[data-theme=light] .stag.low{color:#d63d64}
     <div class="side-bottom">
       <nav class="nav" id="nav2"></nav>
       <div class="themesw" id="themesw"><i class="knob"></i><button data-act="theme" data-v="dark" aria-label="Mode nuit" title="Mode nuit"><span data-ic="moon"></span></button><button data-act="theme" data-v="light" aria-label="Mode jour" title="Mode jour"><span data-ic="sun"></span></button></div>
-      <div class="status"><i></i>En ligne<br><span class="dim">v0.9.1 démo</span></div>
+      <div class="status"><i></i>En ligne<br><span class="dim">v0.10 démo</span></div>
     </div>
   </aside>
   <main class="main">
@@ -1321,59 +1341,35 @@ function invBase(skip){
  const f=INVST,q=f.q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim(),mc=myCats();
  return INV.products.filter(p=>(skip==='cat'||!f.cat||p.cat===f.cat)&&(skip==='sub'||!f.sub||p.sub===f.sub)&&(!f.brand||p.brand===f.brand)
   &&(!f.mine||!mc||mc.includes(p.cat))&&(!q||q.split(/\s+/).every(t=>p.search.includes(t)))
-  &&(f.pmin===''||p.tmax>=+f.pmin)&&(f.pmax===''||p.tmin<=+f.pmax)&&(skip==='status'||f.status==='all'||p.st===f.status));
+  &&(f.pmin===''||p.tmax>=+f.pmin)&&(f.pmax===''||p.tmin<=+f.pmax)&&(skip==='status'||f.status==='all'||(f.status==='dispo'?p.st!=='out':p.st===f.status)));
 }
 function invList(){
- const L=invBase();const S={az:(a,b)=>a.name.localeCompare(b.name,'fr'),za:(a,b)=>b.name.localeCompare(a.name,'fr'),sa:(a,b)=>a.stock-b.stock,sd:(a,b)=>b.stock-a.stock,pa:(a,b)=>a.tmin-b.tmin,pd:(a,b)=>b.tmax-a.tmax,val:(a,b)=>b.value-a.value}[INVST.sort];
+ const L=invBase();if(INVST.sort==='az')return L.sort((a,b)=>((a.st==='out')-(b.st==='out'))||a.name.localeCompare(b.name,'fr'));const S={az:(a,b)=>a.name.localeCompare(b.name,'fr'),za:(a,b)=>b.name.localeCompare(a.name,'fr'),sa:(a,b)=>a.stock-b.stock,sd:(a,b)=>b.stock-a.stock,pa:(a,b)=>a.tmin-b.tmin,pd:(a,b)=>b.tmax-a.tmax,val:(a,b)=>b.value-a.value}[INVST.sort];
  return L.sort(S);
 }
 function vStock(){
- if(!window.INV){loadInv();return `<div class="head inv-head"><div class="grow row"><h1 class="title"><b>Stock</b></h1></div></div><div class="panel inv-load">${INV_ERR?`<div>${icon('alert',28)}<p>Impossible de charger l'inventaire (fichier inventaire.js).</p><button class="btn" data-act="invretry">Réessayer</button></div>`:`<div>${icon('box',28)}<p>Chargement de l'inventaire des catalogues…</p></div>`}</div>`}
+ if(!window.INV){loadInv();return `<div class="head inv-head"><div class="grow row"><h1 class="title"><b>Stock</b></h1></div></div><div class="panel inv-load">${INV_ERR?`<div>${icon('alert',28)}<p>Impossible de charger l'inventaire (fichier inventaire.js).</p><button class="btn" data-act="invretry">Réessayer</button></div>`:`<div>${icon('box',28)}<p>Chargement de l'inventaire…</p></div>`}</div>`}
  prepInv();
- const f=INVST,L=invList(),all=INV.products,mc=myCats();
- const stBase=invBase('status'),cnt=k=>k==='all'?stBase.length:stBase.filter(p=>p.st===k).length;
+ const f=INVST,L=invList(),shown=L.slice(0,f.limit),mc=myCats();
  const catBase=invBase('cat'),ccnt=id=>id?catBase.filter(p=>p.cat===id).length:catBase.length;
- const subs=[...new Set(all.filter(p=>!f.cat||p.cat===f.cat).map(p=>p.sub))].sort((a,b)=>a.localeCompare(b,'fr'));
- const brands=[...new Set(all.filter(p=>!f.cat||p.cat===f.cat).map(p=>p.brand))].sort();
- const opt=(arr,val)=>arr.map(([v,l])=>`<option value="${esc(v)}" ${String(val)===String(v)?'selected':''}>${esc(l)}</option>`).join('');
- const shown=L.slice(0,f.limit);
- const tot=L.reduce((a,p)=>a+p.stock,0),val=L.reduce((a,p)=>a+p.value,0);
- const card=p=>{const nv=p.v.length;return `<div class="pcard" data-act="openprod" data-id="${p.id}">
-  <div class="pimg">${p.img?`<img loading="lazy" src="${p.img}" alt="">`:icon('box',40)}${nv>1?`<span class="pbadge">${nv} coloris</span>`:''}${p.nouveau?'<span class="pbadge new">Nouveauté</span>':''}<button class="pmore" data-act="openprod" data-id="${p.id}" aria-label="Détail">${icon('list',16)}</button>${p.st==='out'?'<div class="pout">Rupture de stock</div>':''}</div>
-  <div class="pbody"><div class="pname" title="${esc(p.brand+' '+p.name)}">${esc(p.name)}</div><div class="psub">${esc(p.brand)} · ${esc(p.sub)}</div>
-   <div class="pstock">${icon('box',14)} Stock : <b>${fmtN(p.stock)}</b> pcs ${p.st!=='ok'?`<span class="stag ${p.st}">${p.st==='out'?'rupture':'bas'}</span>`:''}</div>
-   ${nv>1?`<div class="dots">${p.v.slice(0,12).map(v=>`<i style="background:${esc(v.hex||'#999')}" class="${v.st==='out'?'x':''}" title="${esc(v.c)} : ${fmtN(v.stock)} pcs"></i>`).join('')}</div>`:''}
-   <div class="pprice"><div><small>Prix tarif HT</small><b>${range(p.tmin,p.tmax,eur2)}</b></div><div><small>PVC conseillé</small><b>${range(p.pmin,p.pmax,eur)}</b></div></div></div></div>`};
- const rows=()=>`<div class="panel" style="padding:8px 14px"><div class="tblwrap"><table class="tbl"><thead><tr><th></th><th>Produit</th><th>Catalogue</th><th>Réf.</th><th style="text-align:right">Stock</th><th style="text-align:right">Réservé</th><th style="text-align:right">Disponible</th><th>Statut</th><th style="text-align:right">Prix tarif HT</th></tr></thead><tbody>
-  ${shown.map(p=>`<tr class="click" data-act="openprod" data-id="${p.id}"><td><div class="inv-thumb">${p.img?`<img loading="lazy" src="${p.img}" alt="">`:''}</div></td><td><b style="font-weight:600">${esc(p.name)}</b><div class="muted" style="font-size:12px">${esc(p.brand)} · ${esc(p.sub)}${p.v.length>1?` · ${p.v.length} coloris`:''}</div></td><td>${esc(catName(p.cat))}</td><td class="muted">${esc(p.v[0].ref)}${p.v.length>1?'…':''}</td><td style="text-align:right"><b>${fmtN(p.stock)}</b></td><td style="text-align:right" class="muted">${fmtN(p.res)}</td><td style="text-align:right">${fmtN(p.stock-p.res)}</td><td><span class="stag ${p.st}">${STLBL[p.st]}</span></td><td style="text-align:right">${range(p.tmin,p.tmax,eur2)}</td></tr>`).join('')}</tbody></table></div></div>`;
- return `<div class="head inv-head"><div class="row" style="gap:0"><h1 class="title"><b>Stock</b></h1><span class="count"><b>${fmtN(all.length)}</b> produits</span></div>
-  <label class="inv-search">${icon('search',18)}<input data-inv="q" placeholder="Rechercher un produit, une référence, un EAN…" value="${esc(f.q)}"></label>
-  <span class="grow"></span>
-  <div class="vtog"><button class="${f.view==='list'?'on':''}" data-act="invview" data-v="list" aria-label="Vue liste">${icon('list',18)}</button><button class="${f.view==='grid'?'on':''}" data-act="invview" data-v="grid" aria-label="Vue grille">${icon('grid',18)}</button></div>
-  <button class="btn" data-act="invexport">${icon('download',16)} Exporter</button></div>
- <div class="inv">
-  <aside class="panel inv-f">
-   <div class="fl">État du stock</div>
-   <div class="fgrid">${[['all','Tous'],['ok','En stock'],['low','Stock bas'],['out','Rupture']].map(([k,l])=>`<button class="fbtn ${f.status===k?'on':''}" data-act="invset" data-k="status" data-v="${k}">${l}<span>${fmtN(cnt(k))}</span></button>`).join('')}</div>
-   <div class="fl">Catalogue</div>
-   <div class="fgrid"><button class="fbtn full ${!f.cat?'on':''}" data-act="invset" data-k="cat" data-v="">Tous les catalogues<span>${fmtN(ccnt(''))}</span></button>${DB.catalogues.map(c=>`<button class="fbtn ${f.cat===c.id?'on':''}" data-act="invset" data-k="cat" data-v="${c.id}">${esc(c.name)}<span>${fmtN(ccnt(c.id))}</span></button>`).join('')}</div>
-   ${mc?`<label class="row" style="margin-top:10px;font-size:13px;cursor:pointer"><button class="toggle ${f.mine?'on':''}" data-act="invmine" aria-label="Mon périmètre"></button> Mon périmètre (${mc.map(x=>catName(x)).join(', ')||'—'})</label>`:''}
-   <div class="fl">Sous-catégorie</div>
-   <select class="field" data-inv="sub"><option value="">Toutes</option>${opt(subs.map(x=>[x,x]),f.sub)}</select>
-   <div class="fl">Marque</div>
-   <select class="field" data-inv="brand"><option value="">Toutes les marques</option>${opt(brands.map(x=>[x,x]),f.brand)}</select>
-   <div class="fl">Trier par</div>
-   <select class="field" data-inv="sort">${opt([['az','Alphabétique : A → Z'],['za','Alphabétique : Z → A'],['sd','Stock : du plus élevé'],['sa','Stock : du plus faible'],['pa','Prix : croissant'],['pd','Prix : décroissant'],['val','Valeur du stock']],f.sort)}</select>
-   <div class="fl">Prix tarif HT (€)</div>
-   <div class="prow"><input class="field" type="number" min="0" placeholder="Minimum" data-inv="pmin" value="${esc(f.pmin)}"><input class="field" type="number" min="0" placeholder="Maximum" data-inv="pmax" value="${esc(f.pmax)}"></div>
-   <button class="btn ghost sm" style="margin-top:12px" data-act="invreset">${icon('refresh',14)} Réinitialiser les filtres</button>
-   <p class="dim" style="font-size:11.5px;line-height:1.5;margin:14px 0 0">Produits, références, EAN et prix issus des catalogues publiés (${esc(INV.date)}). Niveaux de stock <b>simulés</b> : à brancher sur Cegid / Odoo en production.</p>
-  </aside>
-  <div class="inv-main" id="invMain">
-   <div class="inv-sum"><span class="pill2"><b>${fmtN(L.length)}</b> produit(s)</span><span class="pill2">Stock total <b>${fmtN(tot)}</b> pcs</span><span class="pill2">Valeur <b>${eur(val)}</b> HT</span><span class="pill2" style="color:var(--danger)">${fmtN(L.filter(p=>p.st==='out').length)} en rupture</span><span class="pill2" style="color:var(--warn)">${fmtN(L.filter(p=>p.st==='low').length)} stock bas</span></div>
-   ${L.length?(f.view==='grid'?`<div class="inv-grid">${shown.map(card).join('')}</div>`:rows()):`<div class="empty">Aucun produit ne correspond à ces filtres.</div>`}
-   ${L.length>shown.length?`<div class="inv-more" id="invMore">${fmtN(shown.length)} / ${fmtN(L.length)} — faites défiler pour voir la suite</div>`:''}
-  </div>
+ const cats=DB.catalogues.filter(c=>INV.products.some(p=>p.cat===c.id)).sort((a,b)=>(mc?(mc.includes(b.id)-mc.includes(a.id)):0));
+ const stB=invBase('status'),scnt=k=>k==='all'?stB.length:k==='dispo'?stB.filter(p=>p.st!=='out').length:stB.filter(p=>p.st===k).length;
+ const STA=[['all','Tout'],['dispo','Disponible'],['low','Stock bas'],['out','Rupture']];
+ const card=p=>`<div class="pcard" data-act="openprod" data-id="${p.id}">
+  <div class="pimg">${p.img?`<img loading="lazy" src="${p.img}" alt="">`:icon('box',40)}${p.v.length>1?`<span class="pbadge">${p.v.length} coloris</span>`:''}${p.st==='out'?'<div class="pout">Rupture</div>':''}</div>
+  <div class="pbody"><div class="pname" title="${esc(p.name)}">${esc(p.name)}</div><div class="psub">${esc(p.brand)}</div>
+   <div class="pfoot"><span class="sdot ${p.st}"></span><b>${p.st==='out'?'Rupture':fmtN(p.stock)+' pcs'}</b><span class="pp">${range(p.tmin,p.tmax,eur2)} <small>HT</small></span></div></div></div>`;
+ return `<div class="head inv-head"><div class="row" style="gap:0"><h1 class="title"><b>Stock</b></h1></div>
+  <label class="inv-search">${icon('search',20)}<input data-inv="q" placeholder="Produit, référence ou EAN…" value="${esc(f.q)}">${f.q?`<button class="btn ghost sm" data-act="invset" data-k="q" data-v="">${icon('x',14)}</button>`:''}</label>
+  <span class="grow"></span><button class="btn" data-act="invexport" title="Exporter la sélection en Excel">${icon('download',16)} Excel</button></div>
+ <div class="inv-bar">
+  <div class="tabs inv-tabs"><button class="${!f.cat?'on':''}" data-act="invset" data-k="cat" data-v="">Tous <span>${fmtN(ccnt(''))}</span></button>${cats.map(c=>`<button class="${f.cat===c.id?'on':''}" data-act="invset" data-k="cat" data-v="${c.id}">${esc(c.name)} <span>${fmtN(ccnt(c.id))}</span></button>`).join('')}</div>
+  <div class="seg inv-seg">${STA.map(([k,l])=>`<button class="${f.status===k?'on':''}" data-act="invset" data-k="status" data-v="${k}">${l} <small>${fmtN(scnt(k))}</small></button>`).join('')}</div>
+ </div>
+ <div class="inv-main" id="invMain">
+  ${L.length?`<div class="inv-grid">${shown.map(card).join('')}</div>`:`<div class="empty">Aucun produit trouvé.</div>`}
+  ${L.length>shown.length?`<div class="inv-more">${fmtN(shown.length)} / ${fmtN(L.length)} — faites défiler pour la suite</div>`:''}
+  <p class="dim" style="font-size:11.5px;text-align:center;margin:14px 0 4px">Produits et prix issus des catalogues (${esc(INV.date)}) · quantités de stock simulées en attendant Cegid / Odoo.</p>
  </div>`;
 }
 function prodDrawer(id){
