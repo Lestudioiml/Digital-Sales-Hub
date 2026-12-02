@@ -1,4 +1,4 @@
-# Relia — Digital Sales Hub (prototype V0.13)
+# Relia — Digital Sales Hub (prototype V0.14)
 
 Prototype front-end du **Digital Sales Hub** (cahier des charges DSH v1, novembre 2026).
 Application web interne qui centralise les demandes issues des catalogues digitaux.
@@ -9,6 +9,12 @@ Application web interne qui centralise les demandes issues des catalogues digita
 ## Contenu
 - `index.html` — application monopage (HTML/CSS/JS, sans build). Excel via SheetJS (CDN).
 - `inventaire.js` — inventaire produits généré depuis les catalogues (script de génération hors dépôt).
+
+## Nouveautés V0.14 — finitions du mouvement
+- Courbes personnalisées (`--ease-out`, `--ease-drawer`), propriétés animées explicites (fin de `transition: all`), retour de pression `scale(.97)` sur boutons, onglets et icônes.
+- Tiroir et voile en un seul geste (ouverture 380 ms, fermeture 240 ms), modale 220 / 150 ms, menu profil qui part de son déclencheur, toasts façon Sonner (pause si l'onglet est masqué), infobulles du menu instantanées après la première.
+- Survols qui déplacent réservés à la souris ; `prefers-reduced-motion` respecté (fondus seulement) ; plus de fondu de couleur parasite pendant la vague jour/nuit (1 s).
+- Pas d'animation d'entrée sur l'accueil, les listes, la grille Stock ni le contenu des tiroirs : écrans ouverts des dizaines de fois par jour.
 
 ## Nouveautés V0.13 — traceur des catalogues (étape 2)
 - `relia-tracker.js` (dépôt Catalogue) ajouté aux 5 catalogues : ouverture, fiche produit, ajout panier, envoi par e-mail, export (copie / Excel / photos), sortie (durée). Aucune modification du code des catalogues : le traceur s'accroche à leurs fonctions existantes.
